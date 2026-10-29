@@ -5,10 +5,5 @@ dist
 .vscode
 .DS_Store
 
-# Local SQLite database + WAL/SHM sidecars (contains real user data; regenerate via seed)
-server/cms.db
-server/cms.db-wal
-server/cms.db-shm
-
 # Runtime uploads (server recreates this dir on startup)
 public/uploads/
