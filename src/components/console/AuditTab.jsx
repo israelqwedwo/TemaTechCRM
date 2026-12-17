@@ -28,7 +28,7 @@ export default function AuditTab() {
               <tr key={l.id} className="border-b border-slate-100 dark:border-slate-800/60">
                 <td className="py-2 text-slate-500 whitespace-nowrap">{l.created_at}</td>
                 <td className="py-2 font-semibold">{l.actor_name || 'System'}</td>
-                <td className="py-2 font-mono text-[11px]">{l.action}</td>
+                <td className="py-2 font-mono text-xs">{l.action}</td>
                 <td className="py-2 text-slate-500">{l.entity_type}{l.entity_id ? ` #${l.entity_id}` : ''}</td>
               </tr>))}</tbody></table></div>)}
       </div>

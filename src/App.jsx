@@ -2,7 +2,6 @@ import { BrowserRouter as Router, Routes, Route, useLocation, Link } from 'react
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import ProtectedRoute from './components/common/ProtectedRoute';
-import WelcomeOnboarding from './components/WelcomeOnboarding';
 import Home from './pages/Home';
 import Blog from './pages/Blog';
 import BlogPost from './pages/BlogPost';
@@ -74,7 +73,6 @@ function AppContent() {
         </Routes>
       </main>
       {!isDashboard && <Footer />}
-      <WelcomeOnboarding />
     </div>
   );
 }

@@ -66,7 +66,7 @@ export default function RecruiterJobs() {
               <td className="py-3"><p className="font-bold">{a.student_name}</p><a className="text-primary-700 dark:text-primary-400" href={`mailto:${a.email}`}>{a.email}</a>{a.phone && <p className="text-slate-500">{a.phone}</p>}</td>
               <td className="py-3 text-slate-500">{a.trade || '—'}<br />{(a.skills || []).join(', ')}</td>
               <td className="py-3">{/^https:\/\//.test(a.resume_url || '') ? <a className="text-primary-700 underline" href={a.resume_url} target="_blank" rel="noreferrer">Open CV</a> : (a.resume_url || '—')}</td>
-              <td className="py-3"><select className="text-[11px] px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" value={a.status} onChange={(e) => setAppStatus(a, e.target.value)}>{APP_STATUSES.map((s) => <option key={s}>{s}</option>)}</select></td>
+              <td className="py-3"><select className="text-xs px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" value={a.status} onChange={(e) => setAppStatus(a, e.target.value)}>{APP_STATUSES.map((s) => <option key={s}>{s}</option>)}</select></td>
             </tr>))}</tbody></table></div>)}
     </div>
   );

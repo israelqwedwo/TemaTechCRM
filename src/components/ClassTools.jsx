@@ -42,7 +42,7 @@ export function ClassAttendance({ id, canEdit = true }) {
           <div className="divide-y divide-slate-100">
             {data.students.map((s) => (
               <div key={s.course_enrollment_id} className="py-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0"><p className="font-bold text-slate-900 truncate">{s.name}</p><p className="text-[11px] text-slate-400">{s.student_number}{s.attendance_pct !== null ? ` · ${s.attendance_pct}% attendance so far` : ''}{s.absences ? ` · ${s.absences} absence${s.absences > 1 ? 's' : ''}` : ''}</p></div>
+                <div className="min-w-0"><p className="font-bold text-slate-900 truncate">{s.name}</p><p className="text-xs text-slate-400">{s.student_number}{s.attendance_pct !== null ? ` · ${s.attendance_pct}% attendance so far` : ''}{s.absences ? ` · ${s.absences} absence${s.absences > 1 ? 's' : ''}` : ''}</p></div>
                 <div className="flex gap-1.5" role="group" aria-label={`Attendance for ${s.name}`}>
                   {STATUS.map(([key, label, on, off]) => (
                     <button key={key} disabled={!canEdit} onClick={() => setMarks({ ...marks, [s.course_enrollment_id]: marks[s.course_enrollment_id] === key ? null : key })}
@@ -85,7 +85,7 @@ export function ClassNotices({ id, mine = true }) {
       </form>}
       {list.length === 0 ? <p className="text-sm text-slate-400">No notices sent to this class yet.</p> : list.map((n) => (
         <div key={n.id} className="rounded-xl border border-slate-200 p-4 flex justify-between gap-3">
-          <div><p className="font-bold text-slate-900">{n.title}</p><p className="text-sm text-slate-600 mt-1 whitespace-pre-line">{n.body}</p><p className="text-[11px] text-slate-400 mt-2">{new Date(n.created_at + 'Z').toLocaleDateString()}</p></div>
+          <div><p className="font-bold text-slate-900">{n.title}</p><p className="text-sm text-slate-600 mt-1 whitespace-pre-line">{n.body}</p><p className="text-xs text-slate-400 mt-2">{new Date(n.created_at + 'Z').toLocaleDateString()}</p></div>
           <button className={btnGhost} title="Remove" onClick={async () => { try { await api.campus.deleteAnnouncement(n.id); load(); } catch (e) { toast.error(e.message); } }}><Trash2 className="h-4 w-4" /></button>
         </div>
       ))}

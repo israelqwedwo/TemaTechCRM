@@ -30,10 +30,6 @@ export default function TeacherClasses({ mode = 'teacher' }) {
   const list = mode === 'review' ? [...classes].sort((a, b) => (a.gradebook_status === 'SUBMITTED' ? -1 : 0) - (b.gradebook_status === 'SUBMITTED' ? -1 : 0)) : classes;
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="font-display text-2xl font-extrabold text-primary-950">{mode === 'review' ? 'Results from teachers' : 'My classes'}</h2>
-        <p className="text-sm text-slate-500 mt-1">{mode === 'review' ? 'Open a class to check the marks, then approve and publish them to students.' : 'Open a class to set up its assignments and tests, and type in your students’ marks.'}</p>
-      </div>
       {list.length === 0 ? (
         <div className={`${card} text-center space-y-2`}><BookOpen className="h-8 w-8 mx-auto text-primary-600" /><p className="font-bold">{mode === 'review' ? 'No classes have been set up yet.' : 'You have no classes yet.'}</p><p className="text-sm text-slate-500">{mode === 'review' ? 'Use “Classes & Teachers” in Academic Setup to give a teacher a class.' : 'The registry will give you a class. It will appear here straight away.'}</p></div>
       ) : (
@@ -43,7 +39,7 @@ export default function TeacherClasses({ mode = 'teacher' }) {
             const needs = mode === 'review' && c.gradebook_status === 'SUBMITTED';
             return (
               <button key={c.id} onClick={() => setOpenId(c.id)} className={`glass-card text-left !p-5 space-y-3 ${needs ? 'ring-2 ring-sky-400' : ''}`}>
-                <div className="flex items-start justify-between gap-2"><span className="text-[11px] font-bold uppercase tracking-wider text-accent-600">{c.course_code}</span><span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${st.tone}`}>{needs ? 'Needs your check' : st.label}</span></div>
+                <div className="flex items-start justify-between gap-2"><span className="text-xs font-bold text-accent-600">{c.course_code}</span><span className={`text-xs font-bold px-2.5 py-1 rounded-full ${st.tone}`}>{needs ? 'Needs your check' : st.label}</span></div>
                 <p className="font-display text-lg font-bold text-primary-950 leading-snug">{c.course_name}</p>
                 <p className="text-xs text-slate-500">{c.program_name} · {c.period_name}{c.instructor_name ? ` · ${c.instructor_name}` : ''}</p>
                 <p className="text-xs font-bold text-primary-700">{mode === 'review' ? 'Open results →' : 'Open class →'}</p>
@@ -150,7 +146,7 @@ function ClassSheet({ id, mode, onBack }) {
       <button onClick={onBack} className="inline-flex items-center gap-1 text-sm font-bold text-primary-700"><ChevronLeft className="h-4 w-4" /> All classes</button>
       <div className={`${card} flex flex-wrap items-center justify-between gap-3`}>
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-accent-600">{assignment.course_code} · {assignment.period_name}</p>
+          <p className="text-xs font-bold text-accent-600">{assignment.course_code} · {assignment.period_name}</p>
           <h2 className="font-display text-2xl font-extrabold text-primary-950">{assignment.course_name}</h2>
           <p className="text-sm text-slate-500">{assignment.program_name} · {roster.length} student{roster.length === 1 ? '' : 's'}{assignment.instructor_name ? ` · Teacher: ${assignment.instructor_name}` : ''}</p>
         </div>
@@ -210,23 +206,24 @@ function ClassSheet({ id, mode, onBack }) {
           : assessments.length === 0 ? <Empty>Add at least one assignment or test in step 1, then the mark sheet appears here.</Empty> : (
           <div className="overflow-x-auto -mx-2 px-2">
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-200">
+              <thead><tr className="text-left text-xs font-bold text-slate-400 border-b border-slate-200">
                 <th className="py-2 pr-4">Student</th>
                 {assessments.map((a) => <th key={a.id} className="py-2 px-2 text-center whitespace-nowrap">{a.name}<span className="block normal-case font-medium">out of {a.max_score}</span></th>)}
                 <th className="py-2 pl-3 text-center">Total</th>{gradingRule && <th className="py-2 text-center">Grade</th>}
               </tr></thead>
               <tbody>
                 {roster.map((r) => {
-                  const t = totalFor(r);
+                  const complete = assessments.every((a) => (cells[`${r.course_enrollment_id}:${a.id}`] ?? '') !== '');
+                  const t = complete ? totalFor(r) : null;
                   return (
                     <tr key={r.course_enrollment_id} className="border-b border-slate-100">
-                      <td className="py-2 pr-4"><p className="font-semibold text-primary-950">{r.display_name}</p><p className="text-[11px] text-slate-400">{r.student_number}</p></td>
+                      <td className="py-2 pr-4"><p className="font-semibold text-primary-950">{r.display_name}</p><p className="text-xs text-slate-400">{r.student_number}</p></td>
                       {assessments.map((a) => {
                         const key = `${r.course_enrollment_id}:${a.id}`; const v = cells[key] ?? '';
                         const bad = v !== '' && !/^a/i.test(v) && (Number(v) > a.max_score || Number(v) < 0 || !Number.isFinite(Number(v)));
                         return <td key={a.id} className="py-1.5 px-1.5 text-center"><input disabled={!teacherCanEdit} inputMode="decimal" value={v} onChange={(e) => setCell(r.course_enrollment_id, a.id, e.target.value)} aria-label={`${r.display_name} ${a.name}`} className={`w-16 text-center rounded-lg border px-2 py-1.5 font-semibold ${bad ? 'border-red-400 bg-red-50' : 'border-slate-200 bg-slate-50 focus:bg-white'} disabled:bg-transparent disabled:border-transparent`} /></td>;
                       })}
-                      <td className="py-2 pl-3 text-center font-bold text-primary-950">{t === null ? '—' : `${Math.round(t * 10) / 10}%`}</td>
+                      <td className="py-2 pl-3 text-center font-bold text-primary-950">{t === null ? <span className="font-normal text-slate-400" title="Shown once every mark is entered">—</span> : `${Math.round(t * 10) / 10}%`}</td>
                       {gradingRule && <td className="py-2 text-center font-extrabold text-accent-600">{t === null ? '' : gradeFor(t, gradingRule) || ''}</td>}
                     </tr>
                   );

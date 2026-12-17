@@ -31,7 +31,7 @@ const COPY = {
       { icon: LayoutGrid, title: 'Live insights', desc: 'Track students, revenue and activity at a glance.' },
     ],
     actions: [
-      { label: 'Open Academic Center', to: '/academic', icon: GraduationCap },
+      { label: 'Open Academic Center', to: '/dashboard?tab=classes', icon: GraduationCap },
       { label: 'Review portfolios', to: '/portfolios', icon: Camera },
       { label: 'Edit your profile', to: '/profile', icon: User },
       { label: 'Visit public site', to: '/', icon: Home },
@@ -45,7 +45,7 @@ const COPY = {
       { icon: Camera, title: 'Show your work', desc: 'Build a portfolio and book campus services.' },
     ],
     actions: [
-      { label: 'Go to my studies', to: '/academic', icon: GraduationCap },
+      { label: 'Go to my studies', to: '/dashboard?tab=classes', icon: GraduationCap },
       { label: 'My journey', to: '/journey', icon: Compass },
       { label: 'My portfolio', to: '/portfolios', icon: Camera },
       { label: 'My profile', to: '/profile', icon: User },
@@ -59,7 +59,7 @@ const COPY = {
       { icon: BookOpen, title: 'Stay organised', desc: 'Your teaching load and calendar in one place.' },
     ],
     actions: [
-      { label: 'Academic Center', to: '/academic', icon: GraduationCap },
+      { label: 'Academic Center', to: '/dashboard?tab=classes', icon: GraduationCap },
       { label: 'My profile', to: '/profile', icon: User },
       { label: 'Visit public site', to: '/', icon: Home },
     ],
@@ -98,7 +98,7 @@ const COPY = {
       { icon: Compass, title: 'Stay in the loop', desc: 'Useful links, calendar and portfolio access.' },
     ],
     actions: [
-      { label: 'Guardian tools', to: '/academic', icon: ShieldCheck },
+      { label: 'Guardian tools', to: '/dashboard?tab=classes', icon: ShieldCheck },
       { label: 'My profile', to: '/profile', icon: User },
       { label: 'Visit public site', to: '/', icon: Home },
     ],

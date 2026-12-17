@@ -44,7 +44,7 @@ export default function ReportCards({ mode = 'self' }) {
                 <div className="text-xs text-right">{course.overall_grade && <Badge tone="green">Grade {course.overall_grade}</Badge>} {course.percentage != null && <span className="ml-2 font-bold">{course.percentage}%</span>}</div></div>
               <div className="overflow-x-auto mt-2"><table className="w-full text-xs text-left"><thead><tr><th className={th}>Assessment</th><th className={th}>Score</th><th className={th}>Weight</th></tr></thead>
                 <tbody>{course.assessments.map((a) => <tr key={a.name} className="border-t border-slate-100 dark:border-slate-800/60"><td className="py-2">{a.name}</td><td className="py-2">{a.absent ? <Badge tone="amber">Absent</Badge> : `${a.score} / ${a.max_score}`}</td><td className="py-2 text-slate-500">{a.weight}%</td></tr>)}</tbody></table></div>
-              {course.weight_total !== 100 && <p className="text-[11px] text-amber-600 mt-1">Assessment weights for this course total {course.weight_total}%, so the percentage is provisional.</p>}
+              {course.weight_total !== 100 && <p className="text-xs text-amber-600 mt-1">Assessment weights for this course total {course.weight_total}%, so the percentage is provisional.</p>}
             </div>
           ))}
         </section>

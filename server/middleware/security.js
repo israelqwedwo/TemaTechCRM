@@ -32,10 +32,15 @@ export const loginRateLimit = rateLimit({
   keyGenerator: (req) => `${req.ip}:${String(req.body?.email || '').toLowerCase().trim()}`,
 });
 
+// Counted per signed-in user (not per IP) so a whole classroom behind one school router is not throttled together.
 export const apiRateLimit = rateLimit({
   windowMs: 60 * 1000,
-  max: 240,
+  max: 300,
+  keyGenerator: (req) => {
+    const auth = String(req.headers.authorization || '');
+    return auth.length > 40 ? `u:${auth.slice(-32)}` : `ip:${req.ip}`;
+  },
 });
 
-export const registerRateLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 10 });
+export const registerRateLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 30 });
 export const publicFormRateLimit = rateLimit({ windowMs: 10 * 60 * 1000, max: 20 });

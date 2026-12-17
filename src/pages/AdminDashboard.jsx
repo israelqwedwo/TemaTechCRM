@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api, ROLES, ROLE_LABELS } from '../services/api';
 import {
-  TrendingUp, Users, FileText, CheckCircle, Plus, Clipboard, BookOpen, Mail, Phone, Upload, Edit, Trash2, Eye, GraduationCap, BriefcaseBusiness, Wrench, Award, ShieldCheck
+  TrendingUp, Users, FileText, CheckCircle, Plus, Clipboard, Home, ClipboardList, FileCheck2, Settings2, BookOpen, Mail, Phone, Upload, Edit, Trash2, Eye, GraduationCap, BriefcaseBusiness, Wrench, Award, ShieldCheck
 } from 'lucide-react';
 import Avatar from '../components/common/Avatar';
 import AdminConsole, { consoleTabsFor } from '../components/console/AdminConsole';
@@ -11,6 +11,10 @@ import PostEditor from '../components/PostEditor';
 import ReportCards from '../components/ReportCards';
 import NotificationBell from '../components/NotificationBell';
 import HelpGuide from '../components/HelpGuide';
+import PortalShell from '../components/portal/PortalShell';
+import NextSteps from '../components/portal/NextSteps';
+import TeacherClasses from '../components/TeacherClasses';
+import AcademicSetup from '../components/AcademicSetup';
 import CampusFeed, { ParentHome } from '../components/CampusFeed';
 import StudentBlog from '../components/StudentBlog';
 import RecruiterJobs from '../components/RecruiterJobs';
@@ -22,7 +26,7 @@ function StatCard({ label, value, icon: Icon }) {
     <div className="glass-card p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] uppercase tracking-wider font-bold text-slate-400">{label}</p>
+          <p className="text-[10px] font-bold text-slate-400">{label}</p>
           <p className="mt-2 text-lg font-extrabold text-slate-900 dark:text-white break-words">{value}</p>
         </div>
         {Icon && <Icon className="h-5 w-5 text-primary-600 shrink-0" />}
@@ -67,7 +71,7 @@ function JourneyPanel({ journey, loading }) {
             ['Career', `${verifiedSkills} verified skills`],
           ].map(([label, value], index) => (
             <div key={label} className="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 bg-white/50 dark:bg-slate-900/50">
-              <div className="text-[10px] uppercase tracking-wider font-bold text-slate-400">{index + 1}. {label}</div>
+              <div className="text-[10px] font-bold text-slate-400">{index + 1}. {label}</div>
               <div className="mt-2 text-sm font-bold text-slate-800 dark:text-white">{value}</div>
             </div>
           ))}
@@ -146,10 +150,12 @@ export default function AdminDashboard() {
   const isEmployer = role === 'Employer' || role === ROLES.EMPLOYER;
 
   // Handle active sub-tab for dashboard panels
-  const [activeTab, setActiveTab] = useState('overview');
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'overview');
 
   // Shared state references
   const [applications, setApplications] = useState([]);
+  const [admFilter, setAdmFilter] = useState('all');
   const [crmLeads, setCrmLeads] = useState([]);
   const [tickets, setTickets] = useState([]);
   const [jobs, setJobs] = useState([]);
@@ -262,10 +268,15 @@ export default function AdminDashboard() {
   const handleApproveApp = async (id, newStatus) => {
     const message = newStatus === 'Approved'
       ? 'Approve this admission? This records the applicant as admitted and cannot be undone from here.'
-      : `Move this application to “${newStatus}”?`;
+      : newStatus === 'Rejected' ? 'Decline this application? This is final.' : `Move this application to “${newStatus}”?`;
     if (!window.confirm(message)) return;
+    let note;
+    if (newStatus === 'Rejected') {
+      note = (window.prompt('Give a short reason for declining. The applicant will be able to see it.') || '').trim();
+      if (!note) { toast.error('A reason is needed to decline an application.'); return; }
+    }
     try {
-      await api.admissions.updateStatus(id, newStatus);
+      await api.admissions.updateStatus(id, newStatus, note);
       const appRes = await api.admissions.getAll();
       setApplications(appRes.applications || []);
       toast.success(`Application status updated to: ${newStatus}`);
@@ -347,133 +358,102 @@ export default function AdminDashboard() {
     }
   };
 
+  // ---- Portal menu: one definition per role, rendered by the shared PortalShell ----
+  const CONSOLE_HINTS = {
+    users: ['People and access', 'Create accounts, approve sign-ups and choose what each person can do.', Users, 'People'],
+    content: ['Website pages', 'Edit the pages visitors see on the public website.', FileText, 'Website'],
+    moderation: [isRegistrar && role === ROLES.REGISTRAR ? 'Blog access' : 'Review posts', 'Approve news posts and comments before they are published.', CheckCircle, 'Website'],
+    settings: ['Site studio', 'Change the school name, logo, pictures, contact details and sample content.', Wrench, 'Website'],
+    messages: ['Messages and backups', 'Post a notice to the whole school, send password links and download a backup.', Mail, 'School'],
+    audit: ['Audit log', 'See who did what and when. Nothing here can be edited.', ShieldCheck, 'School'],
+  };
+  const pendingApplications = applications.filter((a) => /pending/i.test(a.status || '')).length;
+  const pendingAccounts = usersList.filter((u) => u.approval_status === 'pending').length;
+  const openTickets = tickets.filter((t) => t.status === 'Open').length;
+  const home = { id: 'overview', label: 'Home', icon: Home, hint: 'Start here. This is what needs your attention today.' };
+  let groups = [];
+  if (isRegistrar) {
+    const extra = consoleTabsFor(role).map(([key]) => {
+      const [label, hint, icon, group] = CONSOLE_HINTS[key];
+      return { id: key, label, hint, icon, group };
+    });
+    const by = (g) => extra.filter((e) => e.group === g);
+    groups = [
+      { items: [{ ...home, label: 'Overview', hint: 'A summary of the school today and the jobs waiting for you.' }] },
+      { title: 'Students and teaching', items: [
+        { id: 'admissions', label: 'Admissions', icon: ClipboardList, badge: pendingApplications, hint: 'Applications from people who want to join. Open one to review it, schedule an interview or decide.' },
+        ...(isAcademicAdmin ? [
+          { id: 'review', label: 'Check and publish marks', icon: FileCheck2, hint: 'Teachers send marks here. Check a class, then approve and publish so students and parents can see them.' },
+          { id: 'setup', label: 'School setup', icon: Settings2, hint: 'Do this first: programmes, semesters, subjects, classes and students. Follow the steps from top to bottom.' },
+        ] : []),
+      ] },
+      { title: 'People', items: by('People').map((e) => e.id === 'users' ? { ...e, badge: pendingAccounts } : e) },
+      { title: 'Website', items: by('Website') },
+      { title: 'School', items: by('School') },
+    ].filter((g) => g.items.length);
+  } else if (isStaff) {
+    groups = [{ items: [
+      { ...home, hint: 'Enquiries and help requests waiting for a reply.' },
+      { id: 'crm', label: 'Enquiries', icon: Mail, badge: crmLeads.length, hint: 'Messages from people who contacted the school. Update the status as you follow each one up.' },
+      { id: 'helpdesk', label: 'Help requests', icon: Phone, badge: openTickets, hint: 'Questions and problems from students and parents. Reply and close each one when it is solved.' },
+    ] }];
+  } else if (isInstructor) {
+    groups = [{ items: [
+      { ...home, hint: 'Your week, school notices and anything that needs doing today.' },
+      { id: 'classes', label: 'My classes', icon: GraduationCap, hint: 'Take attendance, create tests and type in marks. When all marks are in, send them to the registry.' },
+      { id: 'workshop-posts', label: 'Write news', icon: Edit, hint: 'Share workshop news and notices with the school. The head approves them before they go public.' },
+    ] }];
+  } else if (isStudent) {
+    groups = [{ items: [
+      { ...home, hint: 'Your timetable, attendance and notices from the school.' },
+      { id: 'journey', label: 'My progress', icon: TrendingUp, hint: 'Your path from admission to graduation, step by step.' },
+      { id: 'curriculum', label: 'My subjects', icon: BookOpen, hint: 'What you are studying this semester.' },
+      { id: 'report-cards', label: 'My results', icon: Award, hint: 'Your marks and report cards, once the school has published them.' },
+    ] }];
+  } else if (isGraduate) {
+    groups = [{ items: [
+      { ...home, hint: 'Your career profile and the latest jobs.' },
+      { id: 'journey', label: 'My progress', icon: TrendingUp, hint: 'Your record from admission to graduation.' },
+      { id: 'jobboard', label: 'Find jobs', icon: BriefcaseBusiness, hint: 'Jobs posted by employers. Apply with one click once your portfolio is ready.' },
+      { id: 'portfolio-setup', label: 'My portfolio', icon: Award, hint: 'Tell employers about your trade, skills and work. Keep it short and honest.' },
+    ] }];
+  } else if (isParent) {
+    groups = [{ items: [
+      { ...home, hint: 'Your child’s attendance, notices and school news.' },
+      { id: 'report-cards', label: 'Report cards', icon: Award, hint: 'Your child’s marks and report cards, once the school has published them.' },
+    ] }];
+  } else if (isEmployer) {
+    groups = [{ items: [
+      { id: 'overview', label: 'Find graduates', icon: Users, hint: 'Search verified graduates by trade and skill.' },
+      { id: 'manage-jobs', label: 'Job postings', icon: BriefcaseBusiness, hint: 'Post jobs and see who applied.' },
+    ] }];
+  }
+  const go = (id) => { setActiveTab(id); setShowPostForm(false); };
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-955 text-slate-800 dark:text-slate-100 transition-colors duration-300 flex flex-col lg:flex-row">
-      
-      {/* 1. Sidebar Nav */}
-      <aside className="w-full lg:w-64 bg-primary-950 text-slate-300 p-4 lg:p-6 flex flex-col justify-between border-r border-white/5 shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
-        <div className="space-y-4 lg:space-y-8">
-          <div className="flex items-center space-x-3 text-white">
-            <div className="bg-primary-600 p-1.5 rounded-xl">
-              <BookOpen className="h-5 w-5" />
-            </div>
-            <span className="font-extrabold text-lg tracking-tight">Tema Tech portal</span>
-          </div>
+    <PortalShell groups={groups} active={activeTab} onSelect={go}>
+      <HelpGuide role={role} userId={user.id} name={user.name} />
+      {activeTab === 'overview' && (
+        <NextSteps steps={
+          isRegistrar ? [
+            { title: 'Applications to review', text: 'People waiting for an admission decision.', count: pendingApplications, tone: 'urgent', onClick: () => go('admissions') },
+            { title: 'Sign-ups to approve', text: 'New accounts that cannot sign in until you approve them.', count: pendingAccounts, tone: 'urgent', onClick: () => go('users') },
+            isAcademicAdmin && { title: 'Check and publish marks', text: 'Classes whose marks teachers have sent in.', onClick: () => go('review') },
+          ] : isStaff ? [
+            { title: 'Enquiries', text: 'Follow up messages from the contact form.', count: crmLeads.length, tone: 'urgent', onClick: () => go('crm') },
+            { title: 'Open help requests', text: 'Reply to students and parents.', count: openTickets, tone: 'urgent', onClick: () => go('helpdesk') },
+          ] : isGraduate ? [
+            { title: 'Find a job', text: 'See what employers have posted.', onClick: () => go('jobboard') },
+            { title: 'Complete my portfolio', text: 'Employers only see graduates with a portfolio.', onClick: () => go('portfolio-setup') },
+          ] : isParent ? [
+            { title: 'Read report cards', text: 'Your child’s published results.', onClick: () => go('report-cards') },
+          ] : []
+        } />
+      )}
 
-          <div className="hidden lg:flex items-center space-x-3 p-3 bg-slate-800/50 rounded-2xl border border-slate-850">
-            <Avatar src={user.avatar} name={user.name} className="h-10 w-10 rounded-full border border-primary-500/20" />
-            <div className="min-w-0">
-              <p className="font-bold text-white text-sm truncate">{user.name}</p>
-              <p className="text-[10px] text-primary-400 font-semibold truncate">{ROLE_LABELS[role] || role}</p>
-            </div>
-          </div>
-
-          <nav className="flex flex-row lg:flex-col gap-1 lg:gap-0 lg:space-y-1 overflow-x-auto lg:overflow-visible pb-1 text-sm font-semibold [&>button]:shrink-0 [&>button]:whitespace-nowrap">
-            {/* Registrar Sidebar Links */}
-            {isRegistrar && (
-              <>
-                <button onClick={() => { setActiveTab('overview'); setShowPostForm(false); }} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Overview</button>
-                <button onClick={() => { setActiveTab('admissions'); setShowPostForm(false); }} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'admissions' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Admissions ({applications.length})</button>
-                {consoleTabsFor(role).map(([key, text]) => (
-                  <button key={key} onClick={() => setActiveTab(key)} className={`text-left px-3 py-3 rounded-xl ${activeTab === key ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>{text}</button>
-                ))}
-              </>
-            )}
-
-            {/* Academic Administration */}
-            {isAcademicAdmin && (
-              <button onClick={() => navigate('/academic')} className="text-left px-3 py-3 rounded-xl hover:bg-white/10">Academic Office</button>
-            )}
-
-            {/* Staff Sidebar Links */}
-            {isStaff && (
-              <>
-                <button onClick={() => setActiveTab('overview')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Overview</button>
-                <button onClick={() => setActiveTab('crm')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'crm' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Enquiries ({crmLeads.length})</button>
-                <button onClick={() => setActiveTab('helpdesk')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'helpdesk' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Help Requests ({tickets.filter(t => t.status === 'Open').length})</button>
-              </>
-            )}
-
-            {/* Instructor Sidebar Links */}
-            {isInstructor && (
-              <>
-                <button onClick={() => { setActiveTab('overview'); setShowPostForm(false); }} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Home</button>
-                <button onClick={() => { setActiveTab('workshop-posts'); setShowPostForm(false); }} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'workshop-posts' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Write news</button>
-                <button onClick={() => navigate('/academic')} className="text-left px-3 py-3 rounded-xl hover:bg-white/10">My Classes — tests &amp; marks</button>
-              </>
-            )}
-
-            {/* Student Sidebar Links */}
-            {isStudent && (
-              <>
-                <button onClick={() => setActiveTab('overview')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Home</button>
-                <button onClick={() => setActiveTab('journey')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'journey' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>My Progress</button>
-                <button onClick={() => setActiveTab('curriculum')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'curriculum' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>My Subjects</button>
-                <button onClick={() => setActiveTab('report-cards')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'report-cards' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>My Results</button>
-              </>
-            )}
-
-            {/* Graduate Sidebar Links */}
-            {isGraduate && (
-              <>
-                <button onClick={() => setActiveTab('overview')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Overview</button>
-                <button onClick={() => setActiveTab('journey')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'journey' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>My Progress</button>
-                <button onClick={() => setActiveTab('jobboard')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'jobboard' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Find Jobs</button>
-                <button onClick={() => setActiveTab('portfolio-setup')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'portfolio-setup' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>My Portfolio</button>
-              </>
-            )}
-
-            {/* Parent Sidebar Links */}
-            {isParent && (
-              <>
-                <button onClick={() => setActiveTab('overview')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Home</button>
-                <button onClick={() => setActiveTab('report-cards')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'report-cards' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Report Cards</button>
-              </>
-            )}
-
-            {/* Employer Sidebar Links */}
-            {isEmployer && (
-              <>
-                <button onClick={() => setActiveTab('overview')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Search Graduates</button>
-                <button onClick={() => setActiveTab('manage-jobs')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'manage-jobs' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Manage Job Postings</button>
-              </>
-            )}
-          </nav>
-
-          <div className="hidden lg:block pt-3 border-t border-slate-800 space-y-2">
-            <button onClick={() => navigate('/profile')} className="w-full text-left px-3 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-semibold text-white">My Profile</button>
-                      </div>
-        </div>
-
-        <button
-          onClick={() => { logout(); navigate('/'); }}
-          className="hidden lg:block text-left px-3 py-3 text-slate-400 hover:text-white font-semibold text-sm mt-10 hover:bg-white/10 rounded-xl"
-        >
-          Back to website
-        </button>
-      </aside>
-
-      {/* 2. Main Content Frame */}
-      <main className="flex-grow min-w-0 p-4 sm:p-10 space-y-8 lg:space-y-10 lg:max-h-screen lg:overflow-y-auto">
-        
-        <HelpGuide role={role} userId={user.id} name={user.name} />
-        {/* Top Header */}
-        <div className="flex items-center justify-between border-b border-slate-200/50 dark:border-slate-800/50 pb-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              {ROLE_LABELS[role] || role} Portal
-            </h1>
-            <p className="text-xs text-slate-400 font-medium">Logged in as {user.name} · Tema Technical Institute</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <NotificationBell />
-            <button onClick={() => navigate('/profile')} className="lg:hidden text-[11px] font-bold uppercase border border-slate-300 rounded-xl px-3 py-2.5 bg-white">Profile</button>
-            <button onClick={() => { logout(); navigate('/'); }} className="lg:hidden text-[11px] font-bold uppercase border border-red-200 text-red-600 rounded-xl px-3 py-2.5 bg-white">Exit</button>
-            <div className="hidden sm:block text-[10px] bg-slate-200 px-3 py-1.5 rounded-xl border border-slate-300 font-semibold shadow-sm text-slate-600">
-              Ref ID: {user.id}
-            </div>
-          </div>
-        </div>
+      {isInstructor && activeTab === 'classes' && <TeacherClasses mode="teacher" />}
+      {isAcademicAdmin && activeTab === 'review' && <TeacherClasses mode="review" />}
+      {isAcademicAdmin && activeTab === 'setup' && <AcademicSetup />}
 
         {/* ========================================================================= */}
         {/* REGISTRAR DASHBOARD PANELS */}
@@ -483,7 +463,7 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="bg-white border border-slate-200/60 p-5 rounded-2xl shadow-sm flex items-center justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary-200">
                 <div>
-                  <p className="text-xs text-slate-450 font-semibold uppercase tracking-wider">Registered Accounts</p>
+                  <p className="text-xs text-slate-450 font-semibold">Registered Accounts</p>
                   <p className="text-xl font-extrabold text-slate-900 dark:text-white mt-1">{usersList.length}</p>
                   <p className="text-[10px] text-slate-500 mt-1">Live account directory</p>
                 </div>
@@ -491,14 +471,14 @@ export default function AdminDashboard() {
               </div>
               <div className="bg-white border border-slate-200/60 p-5 rounded-2xl shadow-sm flex items-center justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary-200">
                 <div>
-                  <p className="text-xs text-slate-455 font-semibold uppercase tracking-wider">Admissions Applications</p>
+                  <p className="text-xs text-slate-455 font-semibold">Admissions Applications</p>
                   <p className="text-xl font-extrabold text-slate-900 dark:text-white mt-1">{applications.length}</p>
                 </div>
                 <div className="bg-primary-50 dark:bg-primary-950/30 text-primary-600 dark:text-primary-400 p-2.5 rounded-xl"><FileText className="h-5 w-5" /></div>
               </div>
               <div className="bg-white border border-slate-200/60 p-5 rounded-2xl shadow-sm flex items-center justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary-200">
                 <div>
-                  <p className="text-xs text-slate-455 font-semibold uppercase tracking-wider">Pending Approvals</p>
+                  <p className="text-xs text-slate-455 font-semibold">Pending Approvals</p>
                   <p className="text-xl font-extrabold text-slate-900 dark:text-white mt-1">
                     {usersList.filter(u => String(u.approval_status || '').toLowerCase() === 'pending').length}
                   </p>
@@ -512,7 +492,7 @@ export default function AdminDashboard() {
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
                   <thead>
-                    <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 font-semibold uppercase tracking-wider">
+                    <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-400 font-semibold">
                       <th className="py-2.5">Student</th>
                       <th className="py-2.5">Track Course</th>
                       <th className="py-2.5">Admission Status</th>
@@ -535,49 +515,63 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {isRegistrar && activeTab === 'admissions' && (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800/50 rounded-2xl p-6 shadow-sm space-y-6">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Admissions & Applications Manager</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-wider">
-                    <th className="py-3">Applicant</th>
-                    <th className="py-3">Trade Track</th>
-                    <th className="py-3">Submitted Date</th>
-                    <th className="py-3">Document</th>
-                    <th className="py-3">Status</th>
-                    <th className="py-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {applications.map(app => (
-                    <tr key={app.id} className="border-b border-slate-100 dark:border-slate-850 transition-colors hover:bg-slate-50/70">
-                      <td className="py-4 font-bold text-slate-900 dark:text-white">{app.name}</td>
-                      <td className="py-4 text-slate-500">{app.course}</td>
-                      <td className="py-4 text-slate-400 font-semibold">{app.date}</td>
-                      <td className="py-4 text-primary-750 dark:text-primary-400 underline font-semibold cursor-pointer">{app.document}</td>
-                      <td className="py-4">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase ${app.status === 'Approved' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20' : app.status === 'Interview Scheduled' ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/20' : 'bg-amber-50 text-amber-600 dark:bg-amber-950/20'}`}>{app.status}</span>
-                      </td>
-                      <td className="py-4 text-right space-x-2">
-                        {app.status === 'Pending Review' && (
-                          <button onClick={() => handleApproveApp(app.id, 'Interview Scheduled')} className="bg-primary-50 text-primary-700 hover:bg-primary-100 px-2 py-1 rounded font-bold uppercase text-[9px] dark:bg-primary-950/20 dark:text-primary-400">Schedule Interview</button>
-                        )}
-                        {app.status === 'Interview Scheduled' && (
-                          <button onClick={() => handleApproveApp(app.id, 'Approved')} className="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-2 py-1 rounded font-bold uppercase text-[9px] dark:bg-emerald-950/20 dark:text-emerald-400">Approve Admission</button>
-                        )}
-                        {app.status === 'Approved' && (
-                          <span className="text-[10px] text-slate-400 font-semibold italic">Approved</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        {isRegistrar && activeTab === 'admissions' && (() => {
+          const FILTERS = [['all', 'All'], ['Pending Review', 'To review'], ['Interview Scheduled', 'Interview'], ['Approved', 'Approved'], ['Rejected', 'Declined']];
+          const shown = applications.filter((x) => admFilter === 'all' || x.status === admFilter);
+          const tone = { 'Approved': 'bg-emerald-100 text-emerald-800', 'Interview Scheduled': 'bg-indigo-100 text-indigo-800', 'Rejected': 'bg-red-100 text-red-800', 'Pending Review': 'bg-amber-100 text-amber-900' };
+          const label = { 'Approved': 'Approved', 'Interview Scheduled': 'Interview set', 'Rejected': 'Declined', 'Pending Review': 'To review' };
+          const btn = 'rounded-lg px-3 py-2 text-sm font-semibold';
+          const actions = (app, cls) => (
+            <div className={cls}>
+                            {app.status === 'Pending Review' && <button onClick={() => handleApproveApp(app.id, 'Interview Scheduled')} className={`${btn} bg-primary-700 text-white hover:bg-primary-800`}>Schedule interview</button>}
+                            {app.status === 'Interview Scheduled' && <button onClick={() => handleApproveApp(app.id, 'Approved')} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>Approve admission</button>}
+                            {['Pending Review', 'Interview Scheduled'].includes(app.status) && <button onClick={() => handleApproveApp(app.id, 'Rejected')} className={`${btn} border border-slate-300 text-slate-700 hover:bg-slate-100`}>Decline</button>}
+                            {['Approved', 'Rejected'].includes(app.status) && <span className="text-sm text-slate-400">Final</span>}
+                          </div>
+          );
+          return (
+            <div className="space-y-5">
+              <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter applications">
+                {FILTERS.map(([key, text]) => {
+                  const n = key === 'all' ? applications.length : applications.filter((x) => x.status === key).length;
+                  return <button key={key} role="tab" aria-selected={admFilter === key} onClick={() => setAdmFilter(key)} className={`rounded-full px-4 py-2 text-sm font-semibold border ${admFilter === key ? 'bg-primary-700 text-white border-primary-700' : 'bg-white text-slate-700 border-slate-200 hover:border-primary-300'}`}>{text} <span className="opacity-70">{n}</span></button>;
+                })}
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-x-auto hidden md:block">
+                {shown.length === 0 ? <p className="p-8 text-center text-slate-500">No applications in this list.</p> : (
+                  <table className="w-full text-sm text-left">
+                    <thead className="bg-slate-50 text-slate-500">
+                      <tr><th className="p-4 font-semibold">Applicant</th><th className="p-4 font-semibold">Programme</th><th className="p-4 font-semibold">Applied</th><th className="p-4 font-semibold">Status</th><th className="p-4 font-semibold text-right">Next step</th></tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {shown.map((app) => (
+                        <tr key={app.id} className="hover:bg-slate-50/70">
+                          <td className="p-4"><p className="font-semibold text-slate-900">{app.name}</p><p className="text-xs text-slate-500 mt-0.5">{app.document}</p></td>
+                          <td className="p-4 text-slate-700">{app.course}</td>
+                          <td className="p-4 text-slate-500 whitespace-nowrap">{app.date}</td>
+                          <td className="p-4"><span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${tone[app.status] || 'bg-slate-100 text-slate-700'}`}>{label[app.status] || app.status}</span></td>
+                          <td className="p-4">{actions(app, "flex justify-end gap-2 flex-wrap")}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+              <div className="space-y-3 md:hidden">
+                {shown.length === 0 && <p className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-slate-500">No applications in this list.</p>}
+                {shown.map((app) => (
+                  <div key={app.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <div><p className="font-bold text-slate-900">{app.name}</p><p className="text-sm text-slate-600">{app.course}</p><p className="text-xs text-slate-500 mt-1">Applied {app.date}</p></div>
+                      <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${tone[app.status] || 'bg-slate-100 text-slate-700'}`}>{label[app.status] || app.status}</span>
+                    </div>
+                    <div className="mt-3">{actions(app, "flex gap-2 flex-wrap")}</div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {consoleTabsFor(role).some(([k]) => k === activeTab) && <AdminConsole tab={activeTab} user={user} />}
 
@@ -589,21 +583,21 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="bg-white border border-slate-200/60 p-5 rounded-2xl shadow-sm flex items-center justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary-200">
                 <div>
-                  <p className="text-xs text-slate-455 font-semibold uppercase tracking-wider">CRM Trade Leads</p>
+                  <p className="text-xs text-slate-455 font-semibold">CRM Trade Leads</p>
                   <p className="text-xl font-extrabold text-slate-900 dark:text-white mt-1">{crmLeads.length}</p>
                 </div>
                 <div className="bg-primary-50 dark:bg-primary-955 text-primary-650 p-2.5 rounded-xl"><Users className="h-5 w-5" /></div>
               </div>
               <div className="bg-white border border-slate-200/60 p-5 rounded-2xl shadow-sm flex items-center justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary-200">
                 <div>
-                  <p className="text-xs text-slate-455 font-semibold uppercase tracking-wider">Support Tickets</p>
+                  <p className="text-xs text-slate-455 font-semibold">Support Tickets</p>
                   <p className="text-xl font-extrabold text-slate-900 dark:text-white mt-1">{tickets.length}</p>
                 </div>
                 <div className="bg-amber-50 dark:bg-amber-955 text-amber-655 p-2.5 rounded-xl"><Clipboard className="h-5 w-5" /></div>
               </div>
               <div className="bg-white border border-slate-200/60 p-5 rounded-2xl shadow-sm flex items-center justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary-200">
                 <div>
-                  <p className="text-xs text-slate-455 font-semibold uppercase tracking-wider">Resolved Tickets</p>
+                  <p className="text-xs text-slate-455 font-semibold">Resolved Tickets</p>
                   <p className="text-xl font-extrabold text-slate-900 dark:text-white mt-1">
                     {tickets.filter(t => t.status === 'Resolved').length}
                   </p>
@@ -652,7 +646,7 @@ export default function AdminDashboard() {
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-wider">
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 font-bold">
                     <th className="py-3">Lead / Company</th>
                     <th className="py-3">Email</th>
                     <th className="py-3">Phone</th>
@@ -689,7 +683,7 @@ export default function AdminDashboard() {
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 font-bold uppercase tracking-wider">
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 font-bold">
                     <th className="py-3">Reference</th>
                     <th className="py-3">User</th>
                     <th className="py-3">Issue Detail</th>
@@ -743,7 +737,7 @@ export default function AdminDashboard() {
               <div className="border border-slate-200 dark:border-slate-800 p-4 rounded-xl"><Users className="h-5 w-5 text-primary-600"/><h3 className="font-bold text-sm mt-3">Your students</h3><p className="text-xs text-slate-500 mt-1">See who is in each class.</p></div>
               <div className="border border-slate-200 dark:border-slate-800 p-4 rounded-xl"><Clipboard className="h-5 w-5 text-primary-600"/><h3 className="font-bold text-sm mt-3">Tests &amp; marks</h3><p className="text-xs text-slate-500 mt-1">Create a test, type in marks, send to the registry.</p></div>
             </div>
-            <button onClick={() => navigate('/academic')} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-700 text-white text-xs font-bold uppercase">Open My Classes <BookOpen className="h-4 w-4"/></button>
+            <button onClick={() => go('classes')} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-700 text-white text-xs font-bold uppercase">Open My Classes <BookOpen className="h-4 w-4"/></button>
           </div>
         )}
 
@@ -822,8 +816,8 @@ export default function AdminDashboard() {
               <div className="bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800/50 rounded-2xl p-6 shadow-sm space-y-4">
                 <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Academic results</h3>
                 <p className="text-xs text-slate-500">Results appear once they have been recorded, reviewed and published by TTI.</p>
-                <button onClick={() => setActiveTab('report-cards')} className="w-full bg-primary-700 text-white font-bold py-2 rounded-xl text-xs uppercase tracking-wider hover:bg-primary-600 transition-colors">View report cards</button>
-                <button onClick={() => navigate('/academic')} className="w-full border border-slate-200 dark:border-slate-700 font-bold py-2 rounded-xl text-xs uppercase tracking-wider">My courses</button>
+                <button onClick={() => setActiveTab('report-cards')} className="w-full bg-primary-700 text-white font-bold py-2 rounded-xl text-xs hover:bg-primary-600 transition-colors">View report cards</button>
+                <button onClick={() => go('curriculum')} className="w-full border border-slate-200 dark:border-slate-700 font-bold py-2 rounded-xl text-xs">My courses</button>
               </div>
             </div>
           </div>
@@ -879,7 +873,7 @@ export default function AdminDashboard() {
                   <button
                     onClick={() => handleApplyJob(job.id)}
                     disabled={appliedJobs.includes(job.id)}
-                    className={`px-4 py-2.5 rounded-xl font-bold uppercase tracking-wider text-xs shadow-md shrink-0 w-full sm:w-auto text-center ${appliedJobs.includes(job.id) ? 'bg-slate-100 text-slate-400 dark:bg-slate-800 cursor-not-allowed' : 'bg-primary-700 text-white hover:bg-primary-600'}`}
+                    className={`px-4 py-2.5 rounded-xl font-bold text-xs shadow-md shrink-0 w-full sm:w-auto text-center ${appliedJobs.includes(job.id) ? 'bg-slate-100 text-slate-400 dark:bg-slate-800 cursor-not-allowed' : 'bg-primary-700 text-white hover:bg-primary-600'}`}
                   >
                     {appliedJobs.includes(job.id) ? 'Applied' : 'Apply Instantly'}
                   </button>
@@ -999,9 +993,6 @@ export default function AdminDashboard() {
 
         {isEmployer && activeTab === 'manage-jobs' && <RecruiterJobs />}
 
-      </main>
-
-
-    </div>
+    </PortalShell>
   );
 }

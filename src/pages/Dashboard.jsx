@@ -1,3 +1,4 @@
+import PortalShell from '../components/portal/PortalShell';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -528,68 +529,12 @@ export default function Dashboard() {
     return <AdminDashboard />;
   }
 
+  const NAV_HINTS = {"overview": "A summary of the content on the site.", "posts": "Write, edit and publish news articles.", "pages": "Edit the pages visitors see on the website.", "categories": "Group posts under topics such as News or Workshops.", "users": "Create accounts and choose what each person can do.", "moderation": "Approve or remove comments before they appear.", "browse": "Read published articles.", "comments": "See and manage the comments you have written.", "settings": "Change site details such as the name and contact information."};
+  const groups = [{ items: visibleNav.map((n) => ({ id: n.id, label: n.label.replace(/ \(\d+\)$/, ''), icon: n.icon, hint: NAV_HINTS[n.id], badge: n.id === 'moderation' ? pendingComments.length : 0 })) }];
+  const go = (id) => { setActiveTab(id); setShowPostForm(false); setEditingPost(null); };
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col lg:flex-row">
-      <aside className="w-full lg:w-64 bg-primary-950 text-slate-300 p-6 flex flex-col border-r border-white/5 shrink-0">
-        <div className="space-y-8">
-          <div className="flex items-center space-x-3 text-white">
-            <div className="bg-primary-600 p-1.5 rounded-xl">
-              <LayoutDashboard className="h-5 w-5" />
-            </div>
-            <span className="font-extrabold text-lg tracking-tight">TTI Portal</span>
-          </div>
-
-          <div className="flex items-center space-x-3 p-3 bg-slate-800/50 rounded-2xl border border-slate-800">
-            <Avatar src={user.avatar} name={user.name} className="h-10 w-10 rounded-full border border-primary-500/20" />
-            <div className="min-w-0">
-              <p className="font-bold text-white text-xs truncate">{user.name}</p>
-              <p className="text-[10px] text-primary-400 font-semibold truncate">{ROLE_LABELS[role]}</p>
-            </div>
-          </div>
-
-          <button onClick={() => navigate('/profile')} className="w-full text-left px-3 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-semibold text-white">My Profile</button>
-
-          <nav className="flex flex-col space-y-1 text-xs font-bold uppercase tracking-wider">
-            {visibleNav.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => { setActiveTab(item.id); setShowPostForm(false); setEditingPost(null); }}
-                className={`text-left px-3 py-3 rounded-xl flex items-center gap-2 ${activeTab === item.id ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}
-              >
-                <item.icon className="h-4 w-4" />
-                {item.label}
-              </button>
-            ))}
-          </nav>
-        </div>
-
-        <button
-          onClick={() => { logout(); navigate('/'); }}
-          className="text-left px-3 py-3 text-red-400 hover:text-red-300 font-bold text-xs uppercase tracking-wider mt-10 hover:bg-red-950/20 rounded-xl"
-        >
-          Sign Out
-        </button>
-      </aside>
-
-      <main className="flex-grow p-6 sm:p-10 space-y-8 max-h-screen overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-slate-200/50 dark:border-slate-800/50 pb-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-              {ROLE_LABELS[role]} Dashboard
-            </h1>
-            <p className="text-xs text-slate-400 font-medium mt-1">
-              {(isSuperAdmin || isPrincipal) && 'Full TTI Portal control — users, academic news, and settings'}
-              {isEditor && 'Manage all TTI posts, pages, and categories'}
-              {isAuthor && 'Create and manage your own technical or workshop articles'}
-              {isModerator && 'Review pending comments and community reviews'}
-              {isSubscriber && 'Browse published TTI articles and manage your comments'}
-            </p>
-          </div>
-          <Link to="/" className="text-xs bg-slate-200 dark:bg-slate-800 px-4 py-2 rounded-xl font-semibold hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">
-            View Site
-          </Link>
-        </div>
-
+    <PortalShell groups={groups} active={activeTab} onSelect={go}>
         {/* OVERVIEW */}
         {activeTab === 'overview' && (
           <div className="space-y-8">
@@ -945,7 +890,6 @@ export default function Dashboard() {
             </button>
           </div>
         )}
-      </main>
-    </div>
+    </PortalShell>
   );
 }

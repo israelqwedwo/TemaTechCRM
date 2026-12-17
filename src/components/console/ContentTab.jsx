@@ -41,7 +41,7 @@ export default function ContentTab() {
         <h2 className="text-lg font-bold text-slate-900 dark:text-white">Website content</h2>
         <p className="text-xs text-slate-500">Everything the public sees: news articles, information pages and categories. Changes go live as soon as an item is published.</p>
       </div>
-      <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800 text-xs font-bold uppercase tracking-wider">
+      <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800 text-xs font-bold">
         {[['posts', `News & articles (${posts.length})`], ['pages', `Pages (${pages.length})`], ['cats', `Categories (${cats.length})`]].map(([k, l]) => (
           <button key={k} onClick={() => setView(k)} className={`px-3 py-2 -mb-px border-b-2 ${view === k ? 'border-primary-600 text-primary-700 dark:text-primary-400' : 'border-transparent text-slate-400'}`}>{l}</button>
         ))}

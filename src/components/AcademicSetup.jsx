@@ -49,7 +49,7 @@ export default function AcademicSetup({ initial = 'home' }) {
           return (
             <button key={k} onClick={() => setStep(k)} className={`w-full flex items-center gap-3 text-left px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${step === k ? 'bg-primary-700 text-white' : 'text-slate-600 hover:bg-primary-50'}`}>
               <Icon className="h-4 w-4 shrink-0" /><span className="flex-1">{label}</span>
-              {k === 'results' && pending > 0 ? <span className="text-[10px] font-extrabold bg-amber-400 text-amber-950 rounded-full px-2 py-0.5">{pending}</span>
+              {k === 'results' && pending > 0 ? <span className="text-xs font-extrabold bg-amber-400 text-amber-950 rounded-full px-2 py-0.5">{pending}</span>
                 : done === undefined ? null : done ? <CheckCircle2 className={`h-4 w-4 ${step === k ? 'text-white' : 'text-emerald-500'}`} /> : <Circle className={`h-4 w-4 ${step === k ? 'text-white/70' : 'text-slate-300'}`} />}
               {i === 0 && null}
             </button>
@@ -84,7 +84,7 @@ function Home({ d, checks, go, pending }) {
   const next = items.find((i) => !i[3]);
   return (
     <div>
-      <Title title="Academic setup" help="Follow the steps from top to bottom. Each step takes a minute and ticks itself off when it is done." />
+      <Title title="Where you are" help="Follow the steps from top to bottom. Each step takes a minute and ticks itself off when it is done." />
       {pending > 0 && <button onClick={() => go('results')} className="w-full mb-4 text-left rounded-2xl bg-amber-50 border border-amber-200 px-5 py-4 flex items-center justify-between"><span className="font-bold text-amber-900">{pending} class{pending > 1 ? 'es' : ''} waiting for your check</span><ArrowRight className="h-4 w-4 text-amber-900" /></button>}
       <div className="space-y-3">
         {items.map(([k, t, desc, done], i) => (
@@ -96,7 +96,7 @@ function Home({ d, checks, go, pending }) {
         ))}
       </div>
       <div className="grid sm:grid-cols-3 gap-3 mt-6 text-center">
-        {[[d.programs.length, 'Programmes'], [d.assignments.length, 'Classes'], [d.students.length, 'Students']].map(([n, l]) => <div key={l} className="glass-card !p-4"><p className="font-display text-3xl font-extrabold text-primary-800">{n}</p><p className="text-xs font-bold uppercase tracking-wider text-slate-400">{l}</p></div>)}
+        {[[d.programs.length, 'Programmes'], [d.assignments.length, 'Classes'], [d.students.length, 'Students']].map(([n, l]) => <div key={l} className="glass-card !p-4"><p className="font-display text-3xl font-extrabold text-primary-800">{n}</p><p className="text-xs font-bold text-slate-400">{l}</p></div>)}
       </div>
     </div>
   );
@@ -255,7 +255,7 @@ function Grading({ d, run }) {
             <div className="text-center space-y-3 py-4"><p className="text-sm text-slate-500">This programme has no grading scale yet.</p><button className={btnPrimary} onClick={() => setBands(DEFAULT_BANDS.map((b) => [...b]))}>Start with A–F (you can change it)</button></div>
           ) : (
             <>
-              <div className="grid grid-cols-[4rem_1fr_1fr_2rem] gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400"><span>Grade</span><span>From %</span><span>To %</span><span /></div>
+              <div className="grid grid-cols-[4rem_1fr_1fr_2rem] gap-2 text-xs font-bold text-slate-400"><span>Grade</span><span>From %</span><span>To %</span><span /></div>
               {rows.map((r, i) => (
                 <div key={i} className="grid grid-cols-[4rem_1fr_1fr_2rem] gap-2 items-center">
                   <input className={`${input} text-center font-extrabold`} value={r[0]} onChange={(e) => set(i, 0, e.target.value)} />
@@ -282,7 +282,7 @@ function Students({ d, reload }) {
  <div className="mb-4"><ImportPanel kind="students" onDone={reload} /></div>
       <input className={`${input} mb-3 max-w-sm`} placeholder="Search name, number or programme" value={q} onChange={(e) => setQ(e.target.value)} />
       {list.length === 0 ? <Empty>No students yet.</Empty> : (
-        <div className={`${card} !p-0 overflow-hidden`}><table className="w-full text-sm"><thead><tr className="text-left text-[11px] uppercase tracking-wider text-slate-400 border-b"><th className="py-3 px-5">Student</th><th>Number</th><th>Programme</th></tr></thead><tbody>
+        <div className={`${card} !p-0 overflow-hidden`}><table className="w-full text-sm"><thead><tr className="text-left text-xs text-slate-400 border-b"><th className="py-3 px-5">Student</th><th>Number</th><th>Programme</th></tr></thead><tbody>
           {list.map((s) => <tr key={s.student_profile_id} className="border-b border-slate-100"><td className="py-3 px-5 font-semibold text-primary-950">{s.display_name}</td><td className="text-slate-500">{s.student_number || '—'}</td><td className="text-slate-500">{s.program_name || '—'}</td></tr>)}
         </tbody></table></div>
       )}

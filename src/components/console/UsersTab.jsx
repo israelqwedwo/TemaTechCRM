@@ -72,8 +72,7 @@ export default function UsersTab({ me }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Users & access</h2>
-          <p className="text-xs text-slate-500">Approve sign-ups, assign roles, suspend or remove accounts. Every action is recorded in the audit log.</p>
+          <p className="text-sm text-slate-600">Approve sign-ups, assign roles, suspend or remove accounts. Every action is recorded in the audit log.</p>
         </div>
         <button className={btnPrimary} onClick={() => setShowForm((v) => !v)}><Plus className="h-4 w-4" /> Add member</button>
       </div>
@@ -112,7 +111,7 @@ export default function UsersTab({ me }) {
         </div>
       )}
 
-      <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800 text-xs font-bold uppercase tracking-wider">
+      <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800 text-xs font-bold">
         {[['all', 'Accounts'], ['parents', `Parent links (${links.length})`], ...(canTrash ? [['trash', `Trash (${trash.length})`]] : [])].map(([k, l]) => (
           <button key={k} onClick={() => setView(k)} className={`px-3 py-2 -mb-px border-b-2 ${view === k ? 'border-primary-600 text-primary-700 dark:text-primary-400' : 'border-transparent text-slate-400'}`}>{l}</button>
         ))}
@@ -122,7 +121,7 @@ export default function UsersTab({ me }) {
         <div className={card}>
           <div className="flex flex-wrap gap-3 mb-4">
             <div className="relative flex-1 min-w-[12rem]"><Search className="h-4 w-4 absolute left-3 top-3 text-slate-400" /><input className={`${input} pl-9`} placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-            <select className={`${input} w-auto`} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+            <select className={`${input} !w-56`} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
               <option value="">All roles</option>
               {Object.keys(ROLE_LABELS).map((r) => <option key={r} value={r}>{label(r)}</option>)}
             </select>
@@ -137,7 +136,7 @@ export default function UsersTab({ me }) {
                       <td className="py-3"><div className="flex items-center gap-3"><img src={u.avatar} alt="" className="h-8 w-8 rounded-full bg-slate-100" /><div><p className="font-bold text-slate-900 dark:text-white">{u.name}</p><p className="text-slate-500">{u.email}</p></div></div></td>
                       <td className="py-3">
                         {canActOn(u) && assignable.includes(u.role) ? (
-                          <select value={u.role} className="text-[11px] font-semibold px-2 py-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg" onChange={(e) => act(() => api.users.updateRole(u.id, e.target.value), 'Role updated')}>
+                          <select value={u.role} className="text-xs font-semibold px-2 py-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg" onChange={(e) => act(() => api.users.updateRole(u.id, e.target.value), 'Role updated')}>
                             {assignable.map((r) => <option key={r} value={r}>{label(r)}</option>)}
                           </select>
                         ) : <span className="font-semibold">{label(u.role)}</span>}

@@ -149,10 +149,10 @@
 
 /* ---- Shared form + helper classes used by the dashboards (same blue/navy look as the rest of the site) ---- */
 .font-display { font-family: var(--font-sans); letter-spacing: -0.01em; }
-.eyebrow { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #362e84; }
+.eyebrow { display: inline-block; font-size: .875rem; font-weight: 700; color: #362e84; }
 .field { width: 100%; padding: .7rem .9rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .75rem; font-size: .9rem; color: #0f172a; transition: border-color .15s, box-shadow .15s, background .15s; }
 .field:focus { outline: none; border-color: #362e84; background: #fff; box-shadow: 0 0 0 3px rgba(54, 46, 132, .15); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; font-weight: 700; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; padding: .8rem 1.4rem; border-radius: .75rem; transition: background .2s, transform .2s, box-shadow .2s; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; font-weight: 700; font-size: .9rem;   padding: .8rem 1.4rem; border-radius: .75rem; transition: background .2s, transform .2s, box-shadow .2s; cursor: pointer; }
 .btn:active { transform: scale(.98); }
 .btn-primary { background: #362e84; color: #fff; box-shadow: 0 8px 18px -8px rgba(54, 46, 132, .6); }
 .btn-primary:hover { background: #4a40a8; }
@@ -203,10 +203,8 @@
   display: inline-flex;
   align-items: center;
   gap: .5rem;
-  font-size: .7rem;
-  font-weight: 800;
-  letter-spacing: .16em;
-  text-transform: uppercase;
+  font-size: .875rem;
+  font-weight: 700;
   color: #362e84;
 }
 
