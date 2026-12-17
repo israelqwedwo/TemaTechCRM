@@ -29,15 +29,15 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
-      <div className="max-w-md w-full glass rounded-3xl border border-slate-200/50 dark:border-slate-800/50 p-8 shadow-xl bg-white dark:bg-slate-900 space-y-6">
+    <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-primary-800 via-primary-900 to-primary-950">
+      <div className="max-w-md w-full glass-light rounded-3xl p-8 shadow-2xl space-y-6">
         <div className="text-center space-y-3">
           <div className="bg-primary-700 text-white p-3 rounded-2xl w-fit mx-auto shadow-md">
             <LayoutDashboard className="h-7 w-7" />
           </div>
           <div>
-            <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">Sign in to TTI Ecosystem</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Access your vocational studies and services portal.</p>
+            <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">Sign in to Tema Tech portal</h2>
+            <p className="text-sm text-slate-600 mt-1">Use the email and password for your account.</p>
           </div>
         </div>
 

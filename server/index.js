@@ -10,6 +10,7 @@ import { authenticate } from './middleware/auth.js';
 import { apiRateLimit } from './middleware/security.js';
 import { audit } from './audit.js';
 import { seedDatabase } from './seed.js';
+import { ensureTtiProgrammes } from './ttiProgrammes.js';
 import authRoutes from './routes/auth.js';
 import postsRoutes from './routes/posts.js';
 import pagesRoutes from './routes/pages.js';
@@ -38,6 +39,7 @@ const __dirname = path.dirname(__filename);
 
 initDatabase();
 seedDatabase();
+ensureTtiProgrammes();
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -49,7 +51,8 @@ app.use(helmet({
   contentSecurityPolicy: false, // SPA uses inline styles from Tailwind/Framer; enable with a tuned policy behind a proxy
   crossOriginResourcePolicy: { policy: 'cross-origin' },
 }));
-app.use(cors({ origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map((v) => v.trim()) : true }));
+// In production the site and API share one origin, so without an explicit allow-list no cross-origin access is granted.
+app.use(cors({ origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map((v) => v.trim()) : (isProduction ? false : true) }));
 // Upload endpoint gets a larger body limit; must be registered before the global parser.
 app.use('/api/upload', express.json({ limit: '8mb' }));
 app.use(express.json({ limit: '2mb' }));

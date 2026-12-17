@@ -351,105 +351,105 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-955 text-slate-800 dark:text-slate-100 transition-colors duration-300 flex flex-col lg:flex-row">
       
       {/* 1. Sidebar Nav */}
-      <aside className="w-full lg:w-64 bg-slate-900 text-slate-300 p-4 lg:p-6 flex flex-col justify-between border-r border-slate-800 shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+      <aside className="w-full lg:w-64 bg-primary-950 text-slate-300 p-4 lg:p-6 flex flex-col justify-between border-r border-white/5 shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
         <div className="space-y-4 lg:space-y-8">
           <div className="flex items-center space-x-3 text-white">
             <div className="bg-primary-600 p-1.5 rounded-xl">
               <BookOpen className="h-5 w-5" />
             </div>
-            <span className="font-extrabold text-lg tracking-tight">TTI Ecosystem</span>
+            <span className="font-extrabold text-lg tracking-tight">Tema Tech portal</span>
           </div>
 
           <div className="hidden lg:flex items-center space-x-3 p-3 bg-slate-800/50 rounded-2xl border border-slate-850">
             <Avatar src={user.avatar} name={user.name} className="h-10 w-10 rounded-full border border-primary-500/20" />
             <div className="min-w-0">
-              <p className="font-bold text-white text-xs truncate uppercase tracking-wider">{user.name}</p>
+              <p className="font-bold text-white text-sm truncate">{user.name}</p>
               <p className="text-[10px] text-primary-400 font-semibold truncate">{ROLE_LABELS[role] || role}</p>
             </div>
           </div>
 
-          <nav className="flex flex-row lg:flex-col gap-1 lg:gap-0 lg:space-y-1 overflow-x-auto lg:overflow-visible pb-1 text-xs font-bold uppercase tracking-wider [&>button]:shrink-0 [&>button]:whitespace-nowrap">
+          <nav className="flex flex-row lg:flex-col gap-1 lg:gap-0 lg:space-y-1 overflow-x-auto lg:overflow-visible pb-1 text-sm font-semibold [&>button]:shrink-0 [&>button]:whitespace-nowrap">
             {/* Registrar Sidebar Links */}
             {isRegistrar && (
               <>
-                <button onClick={() => { setActiveTab('overview'); setShowPostForm(false); }} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>Overview</button>
-                <button onClick={() => { setActiveTab('admissions'); setShowPostForm(false); }} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'admissions' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>Admissions ({applications.length})</button>
+                <button onClick={() => { setActiveTab('overview'); setShowPostForm(false); }} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Overview</button>
+                <button onClick={() => { setActiveTab('admissions'); setShowPostForm(false); }} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'admissions' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Admissions ({applications.length})</button>
                 {consoleTabsFor(role).map(([key, text]) => (
-                  <button key={key} onClick={() => setActiveTab(key)} className={`text-left px-3 py-3 rounded-xl ${activeTab === key ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>{text}</button>
+                  <button key={key} onClick={() => setActiveTab(key)} className={`text-left px-3 py-3 rounded-xl ${activeTab === key ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>{text}</button>
                 ))}
               </>
             )}
 
             {/* Academic Administration */}
             {isAcademicAdmin && (
-              <button onClick={() => navigate('/academic')} className="text-left px-3 py-3 rounded-xl hover:bg-slate-855">Academic Office</button>
+              <button onClick={() => navigate('/academic')} className="text-left px-3 py-3 rounded-xl hover:bg-white/10">Academic Office</button>
             )}
 
             {/* Staff Sidebar Links */}
             {isStaff && (
               <>
-                <button onClick={() => setActiveTab('overview')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>Overview</button>
-                <button onClick={() => setActiveTab('crm')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'crm' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>Enquiries ({crmLeads.length})</button>
-                <button onClick={() => setActiveTab('helpdesk')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'helpdesk' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>Help Requests ({tickets.filter(t => t.status === 'Open').length})</button>
+                <button onClick={() => setActiveTab('overview')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Overview</button>
+                <button onClick={() => setActiveTab('crm')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'crm' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Enquiries ({crmLeads.length})</button>
+                <button onClick={() => setActiveTab('helpdesk')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'helpdesk' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Help Requests ({tickets.filter(t => t.status === 'Open').length})</button>
               </>
             )}
 
             {/* Instructor Sidebar Links */}
             {isInstructor && (
               <>
-                <button onClick={() => { setActiveTab('overview'); setShowPostForm(false); }} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>Home</button>
-                <button onClick={() => { setActiveTab('workshop-posts'); setShowPostForm(false); }} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'workshop-posts' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>Write news</button>
-                <button onClick={() => navigate('/academic')} className="text-left px-3 py-3 rounded-xl hover:bg-slate-855">My Classes — tests &amp; marks</button>
+                <button onClick={() => { setActiveTab('overview'); setShowPostForm(false); }} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Home</button>
+                <button onClick={() => { setActiveTab('workshop-posts'); setShowPostForm(false); }} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'workshop-posts' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Write news</button>
+                <button onClick={() => navigate('/academic')} className="text-left px-3 py-3 rounded-xl hover:bg-white/10">My Classes — tests &amp; marks</button>
               </>
             )}
 
             {/* Student Sidebar Links */}
             {isStudent && (
               <>
-                <button onClick={() => setActiveTab('overview')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>Home</button>
-                <button onClick={() => setActiveTab('journey')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'journey' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>My Progress</button>
-                <button onClick={() => setActiveTab('curriculum')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'curriculum' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>My Subjects</button>
-                <button onClick={() => setActiveTab('report-cards')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'report-cards' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>My Results</button>
+                <button onClick={() => setActiveTab('overview')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Home</button>
+                <button onClick={() => setActiveTab('journey')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'journey' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>My Progress</button>
+                <button onClick={() => setActiveTab('curriculum')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'curriculum' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>My Subjects</button>
+                <button onClick={() => setActiveTab('report-cards')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'report-cards' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>My Results</button>
               </>
             )}
 
             {/* Graduate Sidebar Links */}
             {isGraduate && (
               <>
-                <button onClick={() => setActiveTab('overview')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>Overview</button>
-                <button onClick={() => setActiveTab('journey')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'journey' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>My Progress</button>
-                <button onClick={() => setActiveTab('jobboard')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'jobboard' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>Find Jobs</button>
-                <button onClick={() => setActiveTab('portfolio-setup')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'portfolio-setup' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>My Portfolio</button>
+                <button onClick={() => setActiveTab('overview')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Overview</button>
+                <button onClick={() => setActiveTab('journey')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'journey' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>My Progress</button>
+                <button onClick={() => setActiveTab('jobboard')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'jobboard' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Find Jobs</button>
+                <button onClick={() => setActiveTab('portfolio-setup')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'portfolio-setup' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>My Portfolio</button>
               </>
             )}
 
             {/* Parent Sidebar Links */}
             {isParent && (
               <>
-                <button onClick={() => setActiveTab('overview')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>Home</button>
-                <button onClick={() => setActiveTab('report-cards')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'report-cards' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>Report Cards</button>
+                <button onClick={() => setActiveTab('overview')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Home</button>
+                <button onClick={() => setActiveTab('report-cards')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'report-cards' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Report Cards</button>
               </>
             )}
 
             {/* Employer Sidebar Links */}
             {isEmployer && (
               <>
-                <button onClick={() => setActiveTab('overview')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>Search Graduates</button>
-                <button onClick={() => setActiveTab('manage-jobs')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'manage-jobs' ? 'bg-primary-700 text-white' : 'hover:bg-slate-855'}`}>Manage Job Postings</button>
+                <button onClick={() => setActiveTab('overview')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'overview' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Search Graduates</button>
+                <button onClick={() => setActiveTab('manage-jobs')} className={`text-left px-3 py-3 rounded-xl ${activeTab === 'manage-jobs' ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}>Manage Job Postings</button>
               </>
             )}
           </nav>
 
           <div className="hidden lg:block pt-3 border-t border-slate-800 space-y-2">
-            <button onClick={() => navigate('/profile')} className="w-full text-left px-3 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold uppercase tracking-wider text-slate-200">My Profile</button>
+            <button onClick={() => navigate('/profile')} className="w-full text-left px-3 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-semibold text-white">My Profile</button>
                       </div>
         </div>
 
         <button
           onClick={() => { logout(); navigate('/'); }}
-          className="hidden lg:block text-left px-3 py-3 text-red-400 hover:text-red-350 font-bold text-xs uppercase tracking-wider mt-10 hover:bg-red-950/20 rounded-xl"
+          className="hidden lg:block text-left px-3 py-3 text-slate-400 hover:text-white font-semibold text-sm mt-10 hover:bg-white/10 rounded-xl"
         >
-          Exit Dashboard
+          Back to website
         </button>
       </aside>
 
@@ -460,7 +460,7 @@ export default function AdminDashboard() {
         {/* Top Header */}
         <div className="flex items-center justify-between border-b border-slate-200/50 dark:border-slate-800/50 pb-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white uppercase tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {ROLE_LABELS[role] || role} Portal
             </h1>
             <p className="text-xs text-slate-400 font-medium">Logged in as {user.name} · Tema Technical Institute</p>
@@ -781,9 +781,9 @@ export default function AdminDashboard() {
                   <div className="flex items-center gap-2 ml-4">
                     <span className={`text-[9px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${p.status === 'published' ? 'bg-green-50 text-green-700 dark:bg-green-950/20' : p.status === 'pending' ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/20' : 'bg-slate-100 text-slate-600 dark:bg-slate-800'}`}>{p.status}</span>
                     {p.status === 'published' && (
-                      <Link to={`/blog/${p.slug}`} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-855 rounded-lg text-slate-500"><Eye className="h-4 w-4" /></Link>
+                      <Link to={`/blog/${p.slug}`} className="p-2 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg text-slate-500"><Eye className="h-4 w-4" /></Link>
                     )}
-                    <button onClick={() => { setEditingPost(p); setShowPostForm(true); }} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-855 rounded-lg text-slate-500"><Edit className="h-4 w-4" /></button>
+                    <button onClick={() => { setEditingPost(p); setShowPostForm(true); }} className="p-2 hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg text-slate-500"><Edit className="h-4 w-4" /></button>
                     <button onClick={() => handleDeletePost(p.id)} className="p-2 hover:bg-red-50 dark:hover:bg-red-950/30 text-red-500 rounded-lg"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </div>

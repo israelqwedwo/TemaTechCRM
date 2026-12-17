@@ -46,7 +46,7 @@ function AppContent() {
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50 text-slate-900">
-      {sampleOn && !isDashboard && <div className="bg-amber-100 text-amber-900 text-center text-xs font-semibold py-1.5 px-3">Demonstration site — the content you see is sample material. Real TTI information will replace it.</div>}
+      {sampleOn && !isDashboard && location.pathname !== '/' && <div className="bg-accent-300/60 text-primary-950 text-center text-xs font-semibold py-1.5 px-3">Demonstration site: some content is sample material and will be replaced with real TTI information.</div>}
       {!isDashboard && <Navbar />}
       <main className="flex-grow">
         <Routes>

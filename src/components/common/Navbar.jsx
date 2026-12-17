@@ -27,19 +27,24 @@ export default function Navbar() {
   };
 
   const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'Courses', path: '/courses' },
-    { name: 'Portfolios', path: '/portfolios' },
-    { name: 'Projects', path: '/projects' },
+    { name: 'Programmes', path: '/courses' },
     { name: 'Admissions', path: '/admissions' },
-    { name: 'Employer', path: '/employer' },
+    { name: 'Our story', path: '/about' },
     { name: 'News', path: '/blog' },
-    { name: 'About', path: '/about' },
     { name: 'Contact', path: '/contact' },
   ];
+  const exploreLinks = [
+    { name: 'Student projects', path: '/projects' },
+    { name: 'Graduate portfolios', path: '/portfolios' },
+    { name: 'For employers', path: '/employer' },
+  ];
+  const [exploreOpen, setExploreOpen] = useState(false);
+  const overHero = location.pathname === '/' && !scrolled && !isOpen;
+  const linkTone = overHero ? 'text-white/90 hover:text-white hover:bg-white/10' : 'text-slate-700 hover:text-primary-700 hover:bg-primary-50';
+  useEffect(() => { setExploreOpen(false); setDropdownOpen(false); }, [location.pathname]);
 
   return (
-    <nav className={`sticky top-0 z-50 glass border-b border-slate-200/50 backdrop-blur-md transition-all duration-300 ${scrolled ? 'shadow-[0_10px_30px_-18px_rgba(15,23,42,.45)]' : ''}`}>
+    <nav className={`${location.pathname === '/' ? 'fixed inset-x-0' : 'sticky'} top-0 z-50 transition-all duration-300 ${overHero ? 'bg-transparent' : 'glass-light shadow-[0_10px_30px_-18px_rgba(18,15,51,.45)]'}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20">
           <Link to="/" className="flex items-center space-x-3 group">
@@ -48,28 +53,37 @@ export default function Navbar() {
               <span aria-hidden="true" className="absolute inset-0 hidden items-center justify-center text-primary-800 font-black text-sm">TTI</span>
             </span>
             <div>
-              <span className="font-extrabold text-xl sm:text-2xl tracking-tight text-primary-700 dark:text-primary-400">
+              <span className={`font-extrabold text-xl sm:text-2xl tracking-tight ${overHero ? 'text-white' : 'text-primary-800'}`}>
                 Tema Tech
               </span>
-              <span className="hidden sm:inline-block ml-1.5 font-semibold text-xs tracking-wide uppercase text-slate-500 dark:text-slate-400">
+              <span className={`hidden sm:inline-block ml-1.5 font-semibold text-xs tracking-wide ${overHero ? 'text-white/70' : 'text-slate-500'}`}>
                 Institute
               </span>
             </div>
           </Link>
 
-          <div className="hidden md:flex items-center space-x-6">
+          <div className="hidden lg:flex items-center gap-1">
             {navLinks.map((link) => {
               const active = location.pathname === link.path;
               return (
                 <Link
                   key={link.name}
                   to={link.path}
-                  className={`font-medium text-sm px-3 py-1.5 rounded-full transition-colors duration-200 ${active ? 'text-primary-800 bg-primary-50' : 'text-slate-600 hover:text-primary-700 hover:bg-slate-100/70'}`}
+                  className={`font-medium text-sm px-3.5 py-2 rounded-full transition-colors duration-200 ${active ? (overHero ? 'bg-white/15 text-white' : 'text-primary-800 bg-primary-50') : linkTone}`}
                 >
                   {link.name}
                 </Link>
               );
             })}
+            <div className="relative">
+              <button onClick={() => setExploreOpen(!exploreOpen)} aria-expanded={exploreOpen} className={`flex items-center gap-1 font-medium text-sm px-3.5 py-2 rounded-full transition-colors ${linkTone}`}>Explore <ChevronDown className="h-4 w-4" /></button>
+              {exploreOpen && (
+                <div className="absolute left-0 mt-2 w-56 rounded-2xl bg-white shadow-xl border border-slate-200/60 p-1.5 text-sm text-slate-700">
+                  {exploreLinks.map((l) => <Link key={l.path} to={l.path} className="block px-3 py-2.5 rounded-xl font-medium hover:bg-primary-50 hover:text-primary-800">{l.name}</Link>)}
+                </div>
+              )}
+            </div>
+            <span className="w-3" />
 
             {isAuthenticated ? (
               <div className="relative">
@@ -118,18 +132,18 @@ export default function Navbar() {
               </div>
             ) : (
               <div className="flex items-center space-x-3">
-                <Link to="/login" className="font-semibold text-sm text-primary-700 dark:text-primary-400 hover:text-primary-800 px-4 py-2">
-                  Sign In
+                <Link to="/login" className={`font-semibold text-sm px-4 py-2 rounded-full whitespace-nowrap ${overHero ? 'text-white hover:bg-white/10' : 'text-primary-800 hover:bg-primary-50'}`}>
+                  Sign in
                 </Link>
-                <Link to="/register" className="btn-gradient font-semibold text-sm px-4 py-2.5 rounded-xl">
-                  Register
+                <Link to="/admissions" className="font-semibold text-sm px-5 py-2.5 rounded-full bg-accent-500 text-white hover:bg-accent-600 shadow-lg shadow-accent-500/30 whitespace-nowrap">
+                  Apply now
                 </Link>
               </div>
             )}
           </div>
 
-          <div className="md:hidden flex items-center space-x-2">
-            <button onClick={() => setIsOpen(!isOpen)} aria-label={isOpen ? 'Close menu' : 'Open menu'} aria-expanded={isOpen} aria-controls="mobile-nav" className="inline-flex items-center justify-center p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <div className="lg:hidden flex items-center space-x-2">
+            <button onClick={() => setIsOpen(!isOpen)} aria-label={isOpen ? 'Close menu' : 'Open menu'} aria-expanded={isOpen} aria-controls="mobile-nav" className={`inline-flex items-center justify-center p-2 rounded-xl ${overHero ? "text-white hover:bg-white/10" : "text-slate-700 hover:bg-slate-100"}`}>
               {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
           </div>
@@ -137,8 +151,8 @@ export default function Navbar() {
       </div>
 
       {isOpen && (
-        <div id="mobile-nav" className="md:hidden glass border-b border-slate-200/50 dark:border-slate-800/50 px-4 pt-2 pb-6 space-y-2">
-          {navLinks.map((link) => (
+        <div id="mobile-nav" className="lg:hidden glass-light border-b border-slate-200/50 dark:border-slate-800/50 px-4 pt-2 pb-6 space-y-2">
+          {[...navLinks, ...exploreLinks].map((link) => (
             <Link key={link.name} to={link.path} onClick={() => setIsOpen(false)} className={`block px-3 py-2.5 rounded-xl font-medium transition-colors ${location.pathname === link.path ? 'text-primary-800 bg-primary-50 font-semibold' : 'text-slate-600 hover:bg-slate-100'}`}>
               {link.name}
             </Link>
@@ -168,8 +182,8 @@ export default function Navbar() {
                 <Link to="/login" onClick={() => setIsOpen(false)} className="w-full text-center font-semibold text-sm border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 py-2.5 rounded-xl">
                   Sign In
                 </Link>
-                <Link to="/register" onClick={() => setIsOpen(false)} className="w-full text-center font-semibold text-sm bg-primary-700 text-white py-2.5 rounded-xl shadow-lg">
-                  Register
+                <Link to="/admissions" onClick={() => setIsOpen(false)} className="w-full text-center font-semibold text-sm bg-accent-500 text-white py-2.5 rounded-xl shadow-lg">
+                  Apply now
                 </Link>
               </div>
             )}

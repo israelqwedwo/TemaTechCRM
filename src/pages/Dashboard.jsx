@@ -530,7 +530,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col lg:flex-row">
-      <aside className="w-full lg:w-64 bg-slate-900 text-slate-300 p-6 flex flex-col border-r border-slate-800 shrink-0">
+      <aside className="w-full lg:w-64 bg-primary-950 text-slate-300 p-6 flex flex-col border-r border-white/5 shrink-0">
         <div className="space-y-8">
           <div className="flex items-center space-x-3 text-white">
             <div className="bg-primary-600 p-1.5 rounded-xl">
@@ -547,14 +547,14 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <button onClick={() => navigate('/profile')} className="w-full text-left px-3 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold uppercase tracking-wider text-slate-200">My Profile</button>
+          <button onClick={() => navigate('/profile')} className="w-full text-left px-3 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-semibold text-white">My Profile</button>
 
           <nav className="flex flex-col space-y-1 text-xs font-bold uppercase tracking-wider">
             {visibleNav.map((item) => (
               <button
                 key={item.id}
                 onClick={() => { setActiveTab(item.id); setShowPostForm(false); setEditingPost(null); }}
-                className={`text-left px-3 py-3 rounded-xl flex items-center gap-2 ${activeTab === item.id ? 'bg-primary-700 text-white' : 'hover:bg-slate-800'}`}
+                className={`text-left px-3 py-3 rounded-xl flex items-center gap-2 ${activeTab === item.id ? 'bg-primary-700 text-white' : 'hover:bg-white/10'}`}
               >
                 <item.icon className="h-4 w-4" />
                 {item.label}

@@ -1,231 +1,194 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Users, ArrowRight, BookOpen, GraduationCap, Award, Wrench, CheckCircle } from 'lucide-react';
+import { ArrowRight, GraduationCap, Wrench, Briefcase, LogIn, MapPin, Landmark, Hammer } from 'lucide-react';
 import { api } from '../services/api';
 import useSiteSettings from '../hooks/useSiteSettings';
+import useReveal from '../hooks/useReveal';
+import Photo from '../components/common/Photo';
 
+/** A curved edge in the colour of the section below it (sits on the section above). */
+function Edge({ className = 'text-slate-50' }) {
+  return <div aria-hidden className={`edge-arches ${className}`} />;
+}
+function Sweep({ flip = false, className = 'text-primary-950' }) {
+  return (
+    <svg aria-hidden viewBox="0 0 1440 90" preserveAspectRatio="none" className={`block w-full h-12 sm:h-20 fill-current ${className} ${flip ? '-scale-x-100' : ''}`}>
+      <path d="M0 90V70C380 -10 900 -10 1440 62V90Z" />
+    </svg>
+  );
+}
+
+const FEATURED = [
+  { slot: 'welding', match: /welding/i, fallbackTitle: 'Welding and Fabrication' },
+  { slot: 'electrical', match: /electrical/i, fallbackTitle: 'Electrical Installation Work' },
+  { slot: 'fashion', match: /fashion/i, fallbackTitle: 'Fashion and Design' },
+];
 
 export default function Home() {
   const [posts, setPosts] = useState([]);
+  const [programs, setPrograms] = useState([]);
   const settings = useSiteSettings();
-  const [courses, setCourses] = useState([]);
+  useReveal(`${posts.length}-${programs.length}`);
 
   useEffect(() => {
     api.posts.getPublic().then(({ posts: p }) => setPosts(p.slice(0, 3))).catch(() => {});
-    api.academic.getPrograms().then(({ programs = [] }) => setCourses(programs.flatMap(p => (p.courses || []).map(c => ({ id: c.id, title: c.name, category: p.name, description: c.description || 'Programme course recorded in the TTI academic catalogue.' })) ).slice(0, 3))).catch(() => setCourses([]));
+    api.academic.getPrograms().then(({ programs: p = [] }) => setPrograms(p)).catch(() => {});
   }, []);
 
-  const siteName = settings.site_name || 'Tema Technical Institute';
-  const tagline = settings.site_tagline || 'Pioneering Technical & Vocational Excellence';
+  const real = programs.filter((p) => String(p.code).startsWith('TTI-'));
+  const list = real.length ? real : programs;
+  const levels = [...new Set(list.map((p) => p.category).filter(Boolean))];
+  const sampleOn = settings.sample_mode === '1';
+  const stats = sampleOn ? [] : [[settings.stat_students, 'Students'], [settings.stat_staff, 'Staff'], [settings.stat_departments, 'Departments']].filter(([v]) => v);
 
   return (
-    <div className="relative min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-300">
-      
-      {/* 1. Hero Section */}
-      <section className="relative py-20 lg:py-28 overflow-hidden px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto hero-gradient">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7 }}
-            className="space-y-6"
-          >
-            <div className="inline-flex items-center space-x-2 bg-primary-100 dark:bg-primary-950/50 text-primary-850 dark:text-primary-300 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
-              <GraduationCap className="h-4 w-4 text-primary-700" />
-              <span>Technical and vocational education</span>
+    <div className="text-slate-800">
+      {/* ---------- Hero: the photo stays put, the page slides up over it ---------- */}
+      <section className="hero-stage bg-primary-950" aria-label="Welcome">
+        <Photo slot="hero" eager className="absolute inset-0 size-full" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-950 via-primary-950/55 to-primary-950/30" />
+        <div className="relative z-10 h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-end pb-24 sm:pb-28 pt-28">
+          <div className="grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
+            <div className="text-white">
+              <h1 className="text-[clamp(2.6rem,6.4vw,5.2rem)] font-extrabold leading-[0.98] tracking-tight animate-[fadeUp_.8s_ease_both]">
+                {settings.hero_title || 'Skills that build Ghana'}
+              </h1>
+              <p className="mt-5 max-w-xl text-lg text-white/85 leading-relaxed animate-[fadeUp_.8s_.12s_ease_both]">
+                {settings.hero_subtitle || 'Tema Technical Institute trains the electricians, welders, mechanics, designers and technicians that industry depends on.'}
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3 animate-[fadeUp_.8s_.24s_ease_both]">
+                <Link to="/admissions" className="inline-flex items-center gap-2 rounded-full bg-accent-500 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-accent-500/30 hover:bg-accent-600">Apply now <ArrowRight className="h-4 w-4" /></Link>
+                <Link to="/courses" className="inline-flex items-center rounded-full glass-dark px-7 py-3.5 text-sm font-bold text-white hover:bg-white/20">See programmes</Link>
+              </div>
             </div>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-none text-slate-900">
-              {settings.hero_title || siteName}
-            </h1>
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-350 max-w-lg leading-relaxed">
-              {settings.hero_subtitle || `${tagline}. Explore our programmes, apply online and follow your progress from one portal.`}
-            </p>
-            <div className="flex flex-wrap gap-4 pt-2">
-              <Link
-                to="/courses"
-                className="btn-gradient font-bold px-6 py-4 rounded-2xl flex items-center space-x-2 text-sm uppercase tracking-wider"
-              >
-                <span>Explore Courses</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/contact"
-                className="btn-glass font-bold px-6 py-4 rounded-2xl text-sm uppercase tracking-wider"
-              >
-                Book Service Team
-              </Link>
-            </div>
-          </motion.div>
+            <dl className="glass-dark rounded-3xl p-6 text-white grid gap-5 animate-[fadeUp_.8s_.36s_ease_both]">
+              <div className="flex gap-3"><Landmark className="h-5 w-5 mt-0.5 text-accent-300 shrink-0" /><div><dt className="text-xs text-white/70">Founded</dt><dd className="font-bold">1964, in Tema</dd></div></div>
+              <div className="flex gap-3"><Hammer className="h-5 w-5 mt-0.5 text-accent-300 shrink-0" /><div><dt className="text-xs text-white/70">What we teach</dt><dd className="font-bold">Technical and vocational skills</dd></div></div>
+              <div className="flex gap-3"><MapPin className="h-5 w-5 mt-0.5 text-accent-300 shrink-0" /><div><dt className="text-xs text-white/70">Find us</dt><dd className="font-bold">Heavy Industrial Area, Tema</dd></div></div>
+            </dl>
+          </div>
+        </div>
+      </section>
 
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="space-y-4"
-          >
-            {settings.hero_image && (
-              <div className="media-frame">
-                <img src={settings.hero_image} alt="TTI campus" className="w-full h-52 object-cover" />
-                <div className="absolute left-4 bottom-4 inline-flex items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 text-xs font-bold text-primary-800 shadow-sm backdrop-blur">
-                  <Award className="h-4 w-4 text-accent-600" /> {tagline}
-                </div>
+      {/* ---------- Everything below slides over the hero ---------- */}
+      <div className="hero-cover">
+        <div className="-mt-9"><Edge className="text-slate-50" /></div>
+
+        {/* Programmes */}
+        <section className="bg-slate-50 pt-8 pb-20 sm:pb-28">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="reveal max-w-2xl">
+              <h2 className="text-3xl sm:text-5xl font-extrabold text-primary-900 leading-tight">Learn a trade. Build a career.</h2>
+              <p className="mt-4 text-lg text-slate-600">Choose from {list.length || 'our'} technical and vocational programmes, taught in real workshops by experienced instructors.</p>
+            </div>
+
+            <div className="mt-10 grid gap-6 md:grid-cols-3">
+              {FEATURED.map((f, i) => {
+                const prog = list.find((p) => f.match.test(p.name));
+                return (
+                  <Link to="/courses" key={f.slot} className={`reveal group relative overflow-hidden rounded-[2rem] ${i === 1 ? 'md:mt-10' : ''}`} style={{ transitionDelay: `${i * 90}ms` }}>
+                    <Photo slot={f.slot} className="h-80 w-full transition-transform duration-700 group-hover:scale-105" />
+                    <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-950/90 via-primary-950/20 to-transparent" />
+                    <div className="absolute inset-x-4 bottom-4 glass-dark rounded-2xl p-4 text-white">
+                      <p className="text-xs text-white/70">{prog?.category || 'Programme'}</p>
+                      <h3 className="text-xl font-extrabold">{prog?.name || f.fallbackTitle}</h3>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {list.length > 0 && (
+              <div className="reveal mt-12 grid gap-8 md:grid-cols-2">
+                {levels.map((lv) => (
+                  <div key={lv}>
+                    <h3 className="text-sm font-bold text-primary-700 mb-3">{lv}</h3>
+                    <ul className="flex flex-wrap gap-2">
+                      {list.filter((p) => p.category === lv).map((p) => <li key={p.id}><Link to="/courses" className="inline-block rounded-full bg-white px-4 py-2 text-sm font-medium text-slate-700 border border-slate-200 hover:border-primary-400 hover:text-primary-800 transition-colors">{p.name}</Link></li>)}
+                    </ul>
+                  </div>
+                ))}
               </div>
             )}
-            <div className="grid grid-cols-2 gap-4">
-            {[
-              { icon: BookOpen, label: 'Technical Programmes', desc: 'Explore the institute’s programme catalogue' },
-              { icon: Users, label: 'Verified Portfolios', desc: 'Recruit graduates directly' },
-              { icon: Wrench, label: 'Trade Marketplace', desc: 'Instructor-supervised contracting' },
-              { icon: Award, label: 'Practical Skills', desc: 'Technical training and competency development' },
-            ].map((item, i) => (
-              <div key={i} className="glass-card p-5">
-                <item.icon className="h-6 w-6 text-primary-700 mb-3" />
-                <h3 className="font-extrabold text-sm">{item.label}</h3>
-                <p className="text-xs text-slate-500 mt-1 leading-normal">{item.desc}</p>
-              </div>
-            ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Numbers */}
-      {(settings.stat_students || settings.stat_staff || settings.stat_founded || settings.stat_departments) && (
-        <section className="bg-white border-y border-slate-200">
-          <div className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            {[[settings.stat_students, 'Students'], [settings.stat_staff, 'Staff'], [settings.stat_departments, 'Departments'], [settings.stat_founded, 'Founded']].filter(([v]) => v).map(([v, l]) => (
-              <div key={l}><p className="text-gradient-brand text-4xl font-extrabold">{v}</p><p className="text-xs font-bold uppercase tracking-wider text-slate-500 mt-1">{l}</p></div>
-            ))}
+            <Link to="/courses" className="reveal mt-10 inline-flex items-center gap-2 text-sm font-bold text-primary-700 hover:text-primary-900">See all programmes <ArrowRight className="h-4 w-4" /></Link>
           </div>
         </section>
-      )}
 
-      {/* 2. Technical & Vocational Education Focus */}
-      <section className="bg-slate-900 text-white py-16 sm:py-20 border-y border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-5 space-y-4">
-              <h2 className="text-xs uppercase font-bold tracking-widest text-primary-400">Educational Focus</h2>
-              <h3 className="text-3xl font-extrabold tracking-tight">Technical knowledge. Practical skills.</h3>
-              <p className="text-slate-400 text-sm leading-relaxed">
-                Technical and vocational education combines subject knowledge with practical learning. From electrical installation to welding, plumbing and fashion design, TTI learners practise on real equipment and graduate with portfolios employers can see.
-              </p>
+        {/* Story */}
+        <section className="bg-primary-950 text-white">
+          <div className="bg-slate-50"><Sweep className="text-primary-950" /></div>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-28 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+            <div className="reveal relative mx-auto w-full max-w-md">
+              <div className="overflow-hidden rounded-t-[999px] rounded-b-3xl border-4 border-white/20"><Photo slot="story" className="h-[28rem] w-full" /></div>
+              <div className="absolute -bottom-5 -right-3 glass-dark rounded-2xl px-5 py-4"><p className="text-3xl font-extrabold text-accent-300">1964</p><p className="text-xs text-white/70">the year we began</p></div>
             </div>
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs text-slate-300">
-              <div className="flex items-start space-x-3 p-4 bg-slate-850 rounded-2xl border border-slate-800">
-                <CheckCircle className="h-5 w-5 text-primary-500 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="font-bold text-white text-sm">Skills for work and industry</h4>
-                  <p className="text-[11px] text-slate-450 mt-1">Technical education can help learners build skills relevant to workplaces and local industry.</p>
-                </div>
-              </div>
-              <div className="flex items-start space-x-3 p-4 bg-slate-850 rounded-2xl border border-slate-800">
-                <CheckCircle className="h-5 w-5 text-primary-500 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="font-bold text-white text-sm">Portfolios and jobs</h4>
-                  <p className="text-[11px] text-slate-450 mt-1">Learners build real projects, share them in public portfolios and apply for jobs straight from the portal.</p>
-                </div>
-              </div>
+            <div className="reveal">
+              <h2 className="text-3xl sm:text-5xl font-extrabold leading-tight">Training Ghana’s technicians for more than 60 years</h2>
+              <p className="mt-5 text-lg text-white/80 leading-relaxed">We began in 1964 as a training centre for the textile industry, set up with technical aid from the Japanese Government. Since then we have added tailoring, photography, engineering, plumbing, catering and more.</p>
+              <p className="mt-4 text-white/70 leading-relaxed">Our vision is to be among the best technical training institutions in Ghana, using motivated trainers and appropriate technology to meet industry’s needs and support self-employment.</p>
+              <Link to="/about" className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-primary-900 hover:bg-accent-300">Read our story <ArrowRight className="h-4 w-4" /></Link>
+              {stats.length > 0 && <dl className="mt-10 grid grid-cols-3 gap-4">{stats.map(([v, l]) => <div key={l}><dd className="text-3xl font-extrabold text-accent-300">{v}</dd><dt className="text-xs text-white/60">{l}</dt></div>)}</dl>}
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Programmes and practical learning */}
-      <section className="bg-slate-50 dark:bg-slate-950 py-16 sm:py-24 border-y border-slate-200/30 dark:border-slate-800/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <h2 className="text-xs uppercase font-bold tracking-widest text-primary-700 dark:text-primary-400">Technical education and practical learning</h2>
-            <h3 className="text-3xl font-extrabold text-slate-900 dark:text-white">Learn about TTI programmes and services</h3>
-            <p className="text-slate-500 dark:text-slate-400 text-sm">Explore the programmes and courses you can study at TTI.</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {courses.map((c) => (
-              <div key={c.id} className="bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800/50 rounded-3xl overflow-hidden shadow-md hover:shadow-lg transition-shadow flex flex-col justify-between group">
-                <div className="aspect-[16/10] overflow-hidden bg-gradient-to-br from-primary-900 to-slate-800 flex items-center justify-center text-white">
-                  <GraduationCap className="h-14 w-14 opacity-80" aria-hidden="true" />
-                </div>
-                <div className="p-6 space-y-4">
-                  <span className="text-[9px] font-bold uppercase tracking-widest bg-primary-50 dark:bg-primary-950/40 text-primary-800 dark:text-primary-300 px-2.5 py-0.5 rounded-full">{c.category}</span>
-                  <h4 className="font-extrabold text-lg text-slate-900 dark:text-white">{c.title}</h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-3">{c.description}</p>
-                </div>
-                <div className="border-t border-slate-100 dark:border-slate-850 p-6 pt-4 flex justify-between items-center text-xs">
-                  <Link to="/courses" className="font-bold text-primary-700 hover:underline">View programme details →</Link>
-                </div>
-              </div>
-            ))}
-            {!courses.length && <div className="md:col-span-3 glass-card p-8 text-center"><h4 className="font-bold text-slate-800 dark:text-slate-200">Programme catalogue coming soon</h4><p className="text-sm text-slate-500 mt-2">The official programme catalogue has not been added to this portal yet. We are avoiding unverified course names and requirements. Contact TTI for current programme information.</p><Link to="/contact" className="inline-flex mt-4 text-sm font-bold text-primary-700 hover:underline">Contact TTI <ArrowRight className="h-4 w-4 ml-1" /></Link></div>}
-          </div>
-
-          <div className="text-center">
-            <Link to="/courses" className="inline-flex items-center space-x-1 text-sm font-bold text-primary-750 hover:underline">
-              <span>View programme information</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Latest News / Blog Section */}
-      {posts.length > 0 && (
-        <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
-          <div className="flex items-end justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
-            <div>
-              <h2 className="text-xs uppercase font-bold tracking-widest text-primary-700 dark:text-primary-400">TTI News & Events</h2>
-              <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Latest Announcements</h3>
-            </div>
-            <Link to="/blog" className="text-xs text-primary-750 font-bold hover:underline flex items-center space-x-1 shrink-0">
-              <span>View all news</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {posts.map((post) => (
-              <Link key={post.id} to={`/blog/${post.slug}`} className="glass-card hover:shadow-lg transition-all group flex flex-col justify-between">
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-primary-600">{post.category_name}</span>
-                  <h3 className="font-bold text-lg mt-2 group-hover:text-primary-700 transition-colors">{post.title}</h3>
-                  <p className="text-xs text-slate-500 mt-2 line-clamp-3">{post.excerpt}</p>
-                </div>
-                <div className="flex justify-between items-center text-[10px] text-slate-400 mt-4 pt-4 border-t border-slate-100 dark:border-slate-850">
-                  <span>By {post.author_name}</span>
-                  <span>{new Date(post.published_at).toLocaleDateString()}</span>
-                </div>
-              </Link>
-            ))}
           </div>
         </section>
-      )}
 
-      {/* 6. Call-To-Action Admissions & Service Requests */}
-      <section className="bg-slate-900 text-white py-16 sm:py-24 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(14,131,230,0.15),transparent_50%)]"></div>
-        <div className="max-w-4xl mx-auto text-center px-4 relative z-10 space-y-6">
-          <h2 className="text-xs uppercase font-bold tracking-widest text-primary-400">Start Your Journey</h2>
-          <h3 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Join the Leading Centre of Technical Excellence</h3>
-          <p className="text-slate-450 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
-            Apply online for the upcoming academic semester, or request an instructor-supervised student technical team to execute work at your site.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4 pt-4">
-            <Link
-              to="/admissions"
-              className="bg-primary-700 text-white font-bold px-6 py-4 rounded-xl hover:bg-primary-600 shadow-md transition-all text-xs uppercase tracking-wider"
-            >
-              Admissions Portal
-            </Link>
-            <Link
-              to="/contact"
-              className="bg-slate-850 hover:bg-slate-800 text-white font-bold px-6 py-4 rounded-xl border border-slate-800 transition-all text-xs uppercase tracking-wider"
-            >
-              Request Service Quote
-            </Link>
+        {/* Paths */}
+        <section className="bg-slate-50 py-20 sm:py-28">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="reveal text-3xl sm:text-4xl font-extrabold text-primary-900">Where do you want to start?</h2>
+            <div className="mt-10 grid gap-5 md:grid-cols-3">
+              {[
+                [GraduationCap, 'I want to study here', 'See what you need, apply online and track your application.', '/admissions', 'Start an application'],
+                [LogIn, 'I’m already a member', 'Students, teachers, parents and staff sign in to their own portal.', '/login', 'Sign in'],
+                [Briefcase, 'I’m hiring', 'Browse verified graduate portfolios and post jobs for free.', '/employer', 'Find graduates'],
+              ].map(([I, t, d, to, cta], i) => (
+                <Link key={t} to={to} className="reveal group rounded-3xl bg-white p-7 border border-slate-200 hover:border-primary-300 hover:shadow-xl hover:-translate-y-1 transition-all" style={{ transitionDelay: `${i * 90}ms` }}>
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary-100 text-primary-700 group-hover:bg-accent-500 group-hover:text-white transition-colors"><I className="h-6 w-6" /></span>
+                  <h3 className="mt-5 text-xl font-extrabold text-primary-900">{t}</h3>
+                  <p className="mt-2 text-slate-600">{d}</p>
+                  <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-primary-700">{cta} <ArrowRight className="h-4 w-4" /></span>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
+        {/* News */}
+        {posts.length > 0 && (
+          <section className="bg-white pb-20 sm:pb-24">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-primary-900 pt-16">News and events</h2>
+                <Link to="/blog" className="text-sm font-bold text-primary-700 hover:underline shrink-0">All news</Link>
+              </div>
+              <div className="mt-8 grid gap-6 md:grid-cols-3">
+                {posts.map((post) => (
+                  <Link key={post.id} to={`/blog/${post.slug}`} className="reveal group">
+                    {post.featured_image && <img src={post.featured_image} alt="" loading="lazy" className="aspect-[16/10] w-full rounded-2xl object-cover mb-4 group-hover:opacity-90" />}
+                    <p className="text-xs font-bold text-accent-600">{post.category_name}</p>
+                    <h3 className="mt-1 text-lg font-extrabold text-slate-900 group-hover:text-primary-700">{post.title}</h3>
+                    <p className="mt-2 text-sm text-slate-600 line-clamp-2">{post.excerpt}</p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Closing call */}
+        <section className="bg-primary-950 text-white">
+          <div className="bg-white"><Sweep flip className="text-primary-950" /></div>
+          <div className="max-w-3xl mx-auto px-4 text-center pb-20 sm:pb-24">
+            <Wrench className="mx-auto h-9 w-9 text-accent-300" />
+            <h2 className="mt-4 text-3xl sm:text-5xl font-extrabold leading-tight">Ready to learn a skill that pays?</h2>
+            <p className="mt-4 text-lg text-white/75">Applications are online. It takes about ten minutes.</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link to="/admissions" className="rounded-full bg-accent-500 px-8 py-3.5 text-sm font-bold hover:bg-accent-600">Apply now</Link>
+              <Link to="/contact" className="rounded-full glass-dark px-8 py-3.5 text-sm font-bold hover:bg-white/20">Ask us a question</Link>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
