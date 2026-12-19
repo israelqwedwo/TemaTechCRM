@@ -1,16 +1,18 @@
 /**
- * High-quality Ghanaian TVET and craft photography used across the public site.
- * These are illustrative Ghana-based training/workshop photographs, not claimed to be TTI's own students.
+ * Ghanaian photographs from Wikimedia Commons. The footer credits their creators
+ * and links the CC BY-SA 4.0 licence; the classroom image is a USAID public-domain work.
  */
+const commons = (file) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=1800`;
+
 export const PHOTOS = {
-  hero: { src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/A%26B_Cluster_Schools_Accra_opening_classroom_B002a.jpg/1600px-A%26B_Cluster_Schools_Accra_opening_classroom_B002a.jpg', fallback: null, alt: 'Ghanaian learners in a bright classroom' },
-  welding: { src: 'https://www.bmz.de/resource/blob/141024/f39cd70acd00add9c38410291f5f3c31/berufsbildung-metallwerkstatt-1920-data.jpg', fallback: null, alt: 'Ghanaian vocational apprentices working in a metal workshop' },
-  electrical: { src: 'https://cdn.modernghana.com/content__/640/457/829202593049-g30n1r5edx-girls-in-training-at-wee-north-tvet-school.jpg', fallback: null, alt: 'Ghanaian women learning electrical and technical skills' },
-  fashion: { src: 'https://ucarecdn.com/7ffb2f85-dd27-409e-8249-4179aad01899/-/format/auto/-/preview/3000x3000/-/quality/lighter/', fallback: null, alt: 'Ghanaian fashion maker sewing colourful fabric' },
-  campus: { src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/A%26B_Cluster_Schools_Accra_opening_classroom_B002a.jpg/1600px-A%26B_Cluster_Schools_Accra_opening_classroom_B002a.jpg', fallback: null, alt: 'A Ghanaian school learning environment' },
-  story: { src: 'https://www.welthungerhilfe.org/fileadmin/_processed_/0/5/csm_Ghana_Ausbildung_587d2c8c9d.jpg', fallback: null, alt: 'Ghanaian vocational students collaborating on carpentry' },
-  carpentry: { src: 'https://www.welthungerhilfe.org/fileadmin/_processed_/0/5/csm_Ghana_Ausbildung_587d2c8c9d.jpg', fallback: null, alt: 'Ghanaian carpentry students working on furniture' },
-  trade: { src: 'https://cvstedu.org/storage/about/4CVAwt4hpnMwBHbKXdYzfRAdTB2GHEWsjYayvJiL.jpg', fallback: null, alt: 'Students practising welding in a Ghanaian vocational workshop' },
-  classroom: { src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/A%26B_Cluster_Schools_Accra_opening_classroom_B002a.jpg/1600px-A%26B_Cluster_Schools_Accra_opening_classroom_B002a.jpg', fallback: null, alt: 'Students learning in a Ghanaian classroom' },
-  workshop: { src: 'https://www.bmz.de/resource/blob/141024/f39cd70acd00add9c38410291f5f3c31/berufsbildung-metallwerkstatt-1920-data.jpg', fallback: null, alt: 'Practical vocational training in Ghana' },
+  hero: { src: commons('A&B Cluster Schools Accra opening classroom B002a.jpg'), fallback: null, alt: 'Ghanaian learners in a bright classroom in Accra' },
+  welding: { src: commons('A Student Welder Exhibiting His Talent At Tamale Technical University Practice.jpg'), fallback: null, alt: 'A student welder practising at a Ghanaian technical university' },
+  electrical: { src: commons('Fixing a changeover switch.jpg'), fallback: null, alt: 'A Ghanaian electrical technician working on a changeover switch' },
+  fashion: { src: commons('A Ghanaian Fasion Designer.jpg'), fallback: null, alt: 'A Ghanaian fashion designer sewing a dress' },
+  campus: { src: commons('A&B Cluster Schools Accra opening classroom B002a.jpg'), fallback: null, alt: 'A Ghanaian school learning environment' },
+  story: { src: commons('Technical trainings in Ghana.jpg'), fallback: null, alt: 'Technical teachers taking part in training in Ghana' },
+  carpentry: { src: commons('Carpenter Ghana.jpg'), fallback: null, alt: 'A young Ghanaian carpenter building a chair in his workshop' },
+  trade: { src: commons('Ghanaian metal work boy.jpg'), fallback: null, alt: 'A Ghanaian apprentice working with metal in a machine shop' },
+  classroom: { src: commons('A&B Cluster Schools Accra opening classroom B002a.jpg'), fallback: null, alt: 'Students learning in a Ghanaian classroom' },
+  workshop: { src: commons('A Student Welder Exhibiting His Talent At Tamale Technical University Practice.jpg'), fallback: null, alt: 'Practical vocational training in Ghana' },
 };
