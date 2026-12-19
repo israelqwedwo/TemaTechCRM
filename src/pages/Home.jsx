@@ -159,7 +159,7 @@ export default function Home() {
               <div className="mt-8 grid gap-6 md:grid-cols-3">
                 {posts.map((post) => (
                   <Link key={post.id} to={`/blog/${post.slug}`} className="reveal group">
-                    {post.featured_image && <img src={post.featured_image} alt="" loading="lazy" className="aspect-[16/10] w-full rounded-2xl object-cover mb-4 group-hover:opacity-90" />}
+                    <div className="aspect-[16/10] w-full rounded-2xl overflow-hidden mb-4">{post.featured_image ? <img src={post.featured_image} alt={post.title} loading="lazy" className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" /> : <Photo slot="classroom" className="h-full w-full group-hover:scale-105 transition-transform duration-500" alt={`Ghanaian school news: ${post.title}`} />}</div>
                     <p className="text-xs font-bold text-accent-600">{post.category_name}</p>
                     <h3 className="mt-1 text-lg font-extrabold text-slate-900 group-hover:text-primary-700">{post.title}</h3>
                     <p className="mt-2 text-sm text-slate-600 line-clamp-2">{post.excerpt}</p>
@@ -173,16 +173,16 @@ export default function Home() {
         {/* Hire + shop */}
         <section className="bg-white">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 grid gap-6 md:grid-cols-2">
-            <Link to="/hire" className="reveal group rounded-[2rem] bg-primary-950 p-8 sm:p-10 text-white transition-transform hover:-translate-y-1">
+            <Link to="/hire" className="reveal group relative overflow-hidden rounded-[2rem] bg-primary-950 p-8 sm:p-10 text-white transition-transform hover:-translate-y-1"><Photo slot="welding" className="absolute inset-0 h-full w-full opacity-25 transition-transform duration-700 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-r from-primary-950 via-primary-950/90 to-primary-950/50" /><div className="relative z-10">
               <Wrench className="h-8 w-8 text-accent-300" />
               <h2 className="mt-4 text-3xl font-extrabold leading-tight">Need an artisan for a job?</h2>
               <p className="mt-3 text-white/75">Welders, electricians, carpenters, plumbers and tailors trained here. Tell us the job and we call you with a price.</p>
-              <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent-500 px-6 py-3 text-sm font-bold">Hire an artisan</span>
+              <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent-500 px-6 py-3 text-sm font-bold">Hire an artisan</span></div>
             </Link>
-            <Link to="/shop" className="reveal group rounded-[2rem] bg-accent-300/40 p-8 sm:p-10 text-primary-950 transition-transform hover:-translate-y-1">
+            <Link to="/shop" className="reveal group relative overflow-hidden rounded-[2rem] bg-accent-300/40 p-8 sm:p-10 text-primary-950 transition-transform hover:-translate-y-1"><Photo slot="fashion" className="absolute inset-0 h-full w-full opacity-25 transition-transform duration-700 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-white/40" /><div className="relative z-10">
               <h2 className="text-3xl font-extrabold leading-tight">Buy things made by our students</h2>
               <p className="mt-3 text-primary-950/75">Furniture, clothes, metalwork and more. Message the maker directly to order.</p>
-              <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary-950 px-6 py-3 text-sm font-bold text-white">Visit the shop</span>
+              <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary-950 px-6 py-3 text-sm font-bold text-white">Visit the shop</span></div>
             </Link>
           </div>
         </section>
