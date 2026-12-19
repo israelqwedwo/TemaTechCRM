@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Search, Mail, Phone, Award, X, ChevronRight, CheckCircle } from 'lucide-react';
 import { api } from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
+import Photo from '../components/common/Photo';
 
 const GithubIcon = ({ className }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -52,6 +53,8 @@ export default function Portfolios() {
       
       {/* Header */}
       <section className="bg-slate-900 text-white py-16 sm:py-20 text-center relative overflow-hidden">
+        <Photo slot="electrical" className="absolute inset-0 h-full w-full opacity-25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-950/50" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(14,131,230,0.2),transparent_50%)]"></div>
         <div className="max-w-4xl mx-auto px-4 relative z-10 space-y-4">
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">Student Portfolio Directory</h1>
