@@ -9,7 +9,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS sample_registry (id INTEGER PRIMARY KEY AUTO
 
 const reg = (tbl, id) => { db.prepare('INSERT INTO sample_registry (tbl, row_id) VALUES (?, ?)').run(tbl, Number(id)); return Number(id); };
 const ins = (tbl, sql, ...args) => reg(tbl, db.prepare(sql).run(...args).lastInsertRowid);
-const setSetting = db.prepare('INSERT INTO site_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
+const setSetting = { run: (...a) => db.prepare('INSERT INTO site_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(...a) }; // prepared lazily: tables may not exist when this file is first imported
 
 export function sampleStatus() {
   const rows = db.prepare('SELECT tbl, COUNT(*) AS n FROM sample_registry GROUP BY tbl').all();
