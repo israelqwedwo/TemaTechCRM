@@ -40,6 +40,8 @@ export default function Courses() {
   return (
     <div className="min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-300">
       <section className="bg-primary-950 text-white pt-32 pb-16 sm:pt-40 sm:pb-20 relative overflow-hidden">
+        <Photo slot="trade" className="absolute inset-0 h-full w-full opacity-25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-950/50" />
         <div className="max-w-5xl mx-auto px-4 relative z-10 space-y-4">
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight">Programmes</h1>
           <p className="text-white/75 max-w-2xl text-lg leading-relaxed">Every technical and vocational programme at Tema Technical Institute. Ask the school office about entry requirements, duration and fees for the one you like.</p>
