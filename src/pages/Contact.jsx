@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Mail, MapPin, Phone, Clock, Send, CheckCircle2 } from 'lucide-react';
 import useSiteSettings from '../hooks/useSiteSettings';
 import { api } from '../services/api';
+import Photo from '../components/common/Photo';
 
 export default function Contact() {
   const s = useSiteSettings();
@@ -28,6 +29,8 @@ export default function Contact() {
   return (
     <div className="min-h-screen text-slate-800">
       <section className="bg-slate-900 text-white py-16 sm:py-20 text-center relative overflow-hidden">
+        <Photo slot="campus" className="absolute inset-0 h-full w-full opacity-25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-950/50" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(14,131,230,0.2),transparent_50%)]" />
         <div className="max-w-4xl mx-auto px-4 relative z-10 space-y-4">
           <p className="text-xs uppercase tracking-widest font-bold text-primary-300">Get in touch</p>
