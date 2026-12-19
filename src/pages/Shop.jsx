@@ -3,8 +3,17 @@ import { Link } from 'react-router-dom';
 import { Search, MessageCircle, Phone, ShoppingBag, ImageOff } from 'lucide-react';
 import { api } from '../services/api';
 import { input } from '../components/ui';
+import { PHOTOS } from '../config/images';
 
 // Ghana numbers: 024… becomes 23324… for WhatsApp.
+const productPhoto = (p) => {
+  const text = `${p.title || ''} ${p.description || ''} ${p.seller_trade || ''}`.toLowerCase();
+  if (/fashion|cloth|dress|sew|tailor|bag|fabric/.test(text)) return PHOTOS.fashion.src;
+  if (/electric|wire|solar|circuit|electronic/.test(text)) return PHOTOS.electrical.src;
+  if (/wood|furniture|chair|table|carpent/.test(text)) return PHOTOS.carpentry.src;
+  if (/weld|metal|steel|gate|fabricat/.test(text)) return PHOTOS.welding.src;
+  return PHOTOS.trade.src;
+};
 const digits = (n = '') => { const d = String(n).replace(/\D/g, ''); return d.startsWith('0') ? `233${d.slice(1)}` : d; };
 
 export default function Shop() {
@@ -16,7 +25,8 @@ export default function Shop() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <section className="bg-primary-950 text-white pt-20 pb-16 sm:pt-28 sm:pb-20 relative overflow-hidden">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 relative">
+        <div className="absolute inset-0"><img src={PHOTOS.carpentry.src} alt="Ghanaian craft makers at work" className="w-full h-full object-cover opacity-35" /><div className="absolute inset-0 bg-gradient-to-r from-primary-950 via-primary-950/85 to-primary-950/45" /></div>
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight">Made at Tema Tech</h1>
           <p className="mt-4 text-lg text-white/75 max-w-2xl">Furniture, clothes, metalwork and more, made and sold by our students and graduates. Message the maker to buy.</p>
         </div>
@@ -40,7 +50,7 @@ export default function Shop() {
             {shown.map((p) => (
               <article key={p.id} className={`flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm ${p.status === 'sold' ? 'opacity-75' : ''}`}>
                 <div className="relative aspect-[4/3] bg-slate-100">
-                  {p.image ? <img src={p.image} alt={p.title} loading="lazy" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-slate-300"><ImageOff className="h-10 w-10" /></div>}
+                  <img src={p.image || productPhoto(p)} alt={p.title} loading="lazy" onError={(e) => { e.currentTarget.src = PHOTOS.trade.src; }} className="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
                   {p.status === 'sold' && <span className="absolute left-3 top-3 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Sold</span>}
                 </div>
                 <div className="flex flex-1 flex-col p-5">
