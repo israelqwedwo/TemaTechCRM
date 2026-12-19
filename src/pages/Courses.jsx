@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, BookOpen, GraduationCap, ArrowRight, RefreshCw } from 'lucide-react';
+import { Search, BookOpen, ArrowRight, RefreshCw } from 'lucide-react';
 import { api } from '../services/api';
 import Photo from '../components/common/Photo';
 
