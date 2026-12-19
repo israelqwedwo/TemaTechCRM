@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Hammer, Cpu, Cog, Scissors, HardDrive, FolderOpen, RefreshCw, ArrowRight } from 'lucide-react';
 import { api } from '../services/api';
+import Photo from '../components/common/Photo';
 
 export default function Projects() {
   const [projects, setProjects] = useState([]);
@@ -48,6 +49,8 @@ export default function Projects() {
   return (
     <div className="min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-300">
       <section className="bg-slate-900 text-white py-16 sm:py-20 text-center relative overflow-hidden">
+        <Photo slot="welding" className="absolute inset-0 h-full w-full opacity-25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-950/50" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(14,131,230,0.2),transparent_50%)]" />
         <div className="max-w-4xl mx-auto px-4 relative z-10 space-y-4"><h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">Student & Graduate Projects</h1><p className="text-slate-300 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">Explore projects recorded in portfolio profiles. Only records stored in the portal appear here; TTI should verify project ownership and outcomes before using them as official case studies.</p></div>
       </section>
