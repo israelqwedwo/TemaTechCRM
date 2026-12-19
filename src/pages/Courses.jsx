@@ -39,15 +39,13 @@ export default function Courses() {
   return (
     <div className="min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-300">
       <section className="bg-primary-950 text-white pt-32 pb-16 sm:pt-40 sm:pb-20 relative overflow-hidden">
-        <div aria-hidden className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-accent-500/20 blur-3xl" />
         <div className="max-w-5xl mx-auto px-4 relative z-10 space-y-4">
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight">Programmes</h1>
           <p className="text-white/75 max-w-2xl text-lg leading-relaxed">Every technical and vocational programme at Tema Technical Institute. Ask the school office about entry requirements, duration and fees for the one you like.</p>
         </div>
       </section>
-      <div aria-hidden className="edge-arches text-slate-50 -mt-9 relative z-10" />
 
-      <section className="bg-slate-50 max-w-none"><div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-6">
+      <section className="bg-slate-50 max-w-none"><div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 space-y-6">
         <div className="relative w-full lg:max-w-xl mx-auto">
           <Search className="absolute left-4 top-3.5 h-5 w-5 text-slate-400" />
           <input type="search" aria-label="Search programmes and courses" placeholder="Search programmes or course names…" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="w-full pl-12 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-700/50 shadow-sm" />

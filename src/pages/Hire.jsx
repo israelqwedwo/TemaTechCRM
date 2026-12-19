@@ -41,15 +41,14 @@ export default function Hire() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
-      <section className="bg-gradient-to-br from-primary-800 via-primary-900 to-primary-950 text-white pt-14 pb-20 sm:pt-20 sm:pb-24">
+      <section className="bg-gradient-to-br from-primary-900 to-primary-950 text-white pt-14 pb-20 sm:pt-20 sm:pb-24">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight max-w-2xl">Need an artisan? Hire one trained at Tema Tech.</h1>
           <p className="mt-4 text-lg text-white/75 max-w-2xl">Welding, wiring, carpentry, plumbing, tailoring and more. Tell us what you need and we will call you with a price.</p>
         </div>
       </section>
-      <div aria-hidden className="edge-arches text-slate-50 -mt-9 relative z-10" />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 pb-20 -mt-2 grid lg:grid-cols-[1fr_380px] gap-8 items-start">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-20 grid lg:grid-cols-[1fr_380px] gap-8 items-start">
         {done ? (
           <div className="lg:col-span-2 max-w-xl mx-auto w-full rounded-3xl bg-white border border-emerald-200 p-8 text-center shadow-sm">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />

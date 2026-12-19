@@ -16,15 +16,13 @@ export default function Shop() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <section className="bg-primary-950 text-white pt-20 pb-16 sm:pt-28 sm:pb-20 relative overflow-hidden">
-        <div aria-hidden className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-accent-500/20 blur-3xl" />
         <div className="max-w-5xl mx-auto px-4 sm:px-6 relative">
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight">Made at Tema Tech</h1>
           <p className="mt-4 text-lg text-white/75 max-w-2xl">Furniture, clothes, metalwork and more, made and sold by our students and graduates. Message the maker to buy.</p>
         </div>
       </section>
-      <div aria-hidden className="edge-arches text-slate-50 -mt-9 relative z-10" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20 space-y-6">
         <div className="relative max-w-md">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
           <input type="search" aria-label="Search the shop" placeholder="Search products or makers" value={q} onChange={(e) => setQ(e.target.value)} className={`${input} !pl-12`} />

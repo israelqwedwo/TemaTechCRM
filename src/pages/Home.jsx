@@ -7,9 +7,6 @@ import useReveal from '../hooks/useReveal';
 import Photo from '../components/common/Photo';
 
 /** A curved edge in the colour of the section below it (sits on the section above). */
-function Edge({ className = 'text-slate-50' }) {
-  return <div aria-hidden className={`edge-arches ${className}`} />;
-}
 function Sweep({ flip = false, className = 'text-primary-950' }) {
   return (
     <svg aria-hidden viewBox="0 0 1440 90" preserveAspectRatio="none" className={`block w-full h-12 sm:h-20 fill-current ${className} ${flip ? '-scale-x-100' : ''}`}>
@@ -57,11 +54,11 @@ export default function Home() {
                 {settings.hero_subtitle || 'Tema Technical Institute trains the electricians, welders, mechanics, designers and technicians that industry depends on.'}
               </p>
               <div className="mt-8 flex flex-wrap gap-3 animate-[fadeUp_.8s_.24s_ease_both]">
-                <Link to="/admissions" className="inline-flex items-center gap-2 rounded-full bg-accent-500 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-accent-500/30 hover:bg-accent-600">Apply now <ArrowRight className="h-4 w-4" /></Link>
-                <Link to="/courses" className="inline-flex items-center rounded-full glass-dark px-7 py-3.5 text-sm font-bold text-white hover:bg-white/20">See programmes</Link>
+                <Link to="/admissions" className="inline-flex items-center gap-2 rounded-lg bg-accent-500 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-accent-500/30 hover:bg-accent-600">Apply now <ArrowRight className="h-4 w-4" /></Link>
+                <Link to="/courses" className="inline-flex items-center rounded-lg border border-white/60 px-7 py-3.5 text-sm font-bold text-white hover:bg-white/10">See programmes</Link>
               </div>
             </div>
-            <dl className="glass-dark rounded-3xl p-6 text-white grid gap-5 animate-[fadeUp_.8s_.36s_ease_both]">
+            <dl className="border-l-2 border-accent-400 pl-6 text-white grid gap-5 animate-[fadeUp_.8s_.36s_ease_both]">
               <div className="flex gap-3"><Landmark className="h-5 w-5 mt-0.5 text-accent-300 shrink-0" /><div><dt className="text-xs text-white/70">Founded</dt><dd className="font-bold">1964, in Tema</dd></div></div>
               <div className="flex gap-3"><Hammer className="h-5 w-5 mt-0.5 text-accent-300 shrink-0" /><div><dt className="text-xs text-white/70">What we teach</dt><dd className="font-bold">Technical and vocational skills</dd></div></div>
               <div className="flex gap-3"><MapPin className="h-5 w-5 mt-0.5 text-accent-300 shrink-0" /><div><dt className="text-xs text-white/70">Find us</dt><dd className="font-bold">Heavy Industrial Area, Tema</dd></div></div>
@@ -72,10 +69,9 @@ export default function Home() {
 
       {/* ---------- Everything below slides over the hero ---------- */}
       <div className="hero-cover">
-        <div className="-mt-9"><Edge className="text-slate-50" /></div>
-
+        
         {/* Programmes */}
-        <section className="bg-slate-50 pt-8 pb-20 sm:pb-28">
+        <section className="bg-slate-50 pt-16 pb-20 sm:pb-28">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="reveal max-w-2xl">
               <h2 className="text-3xl sm:text-5xl font-extrabold text-primary-900 leading-tight">Learn a trade. Build a career.</h2>
@@ -86,12 +82,11 @@ export default function Home() {
               {FEATURED.map((f, i) => {
                 const prog = list.find((p) => f.match.test(p.name));
                 return (
-                  <Link to="/courses" key={f.slot} className={`reveal group relative overflow-hidden rounded-[2rem] ${i === 1 ? 'md:mt-10' : ''}`} style={{ transitionDelay: `${i * 90}ms` }}>
-                    <Photo slot={f.slot} className="h-80 w-full transition-transform duration-700 group-hover:scale-105" />
-                    <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-950/90 via-primary-950/20 to-transparent" />
-                    <div className="absolute inset-x-4 bottom-4 glass-dark rounded-2xl p-4 text-white">
-                      <p className="text-xs text-white/70">{prog?.category || 'Programme'}</p>
-                      <h3 className="text-xl font-extrabold">{prog?.name || f.fallbackTitle}</h3>
+                  <Link to="/courses" key={f.slot} className={`reveal group relative overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-slate-200`} style={{ transitionDelay: `${i * 90}ms` }}>
+                    <div className="overflow-hidden"><Photo slot={f.slot} className="h-72 w-full transition-transform duration-700 group-hover:scale-105" /></div>
+                    <div className="p-4">
+                      <p className="text-xs text-slate-500">{prog?.category || 'Programme'}</p>
+                      <h3 className="text-lg font-bold text-primary-900">{prog?.name || f.fallbackTitle}</h3>
                     </div>
                   </Link>
                 );
@@ -118,15 +113,15 @@ export default function Home() {
         <section className="bg-primary-950 text-white">
           <div className="bg-slate-50"><Sweep className="text-primary-950" /></div>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-28 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-            <div className="reveal relative mx-auto w-full max-w-md">
-              <div className="overflow-hidden rounded-t-[999px] rounded-b-3xl border-4 border-white/20"><Photo slot="story" className="h-[28rem] w-full" /></div>
-              <div className="absolute -bottom-5 -right-3 glass-dark rounded-2xl px-5 py-4"><p className="text-3xl font-extrabold text-accent-300">1964</p><p className="text-xs text-white/70">the year we began</p></div>
-            </div>
+            <figure className="reveal">
+              <Photo slot="story" className="h-[26rem] w-full rounded-lg" />
+              <figcaption className="mt-3 text-sm text-white/60">Trainees at work in the workshops, Heavy Industrial Area, Tema.</figcaption>
+            </figure>
             <div className="reveal">
               <h2 className="text-3xl sm:text-5xl font-extrabold leading-tight">Training Ghana’s technicians for more than 60 years</h2>
               <p className="mt-5 text-lg text-white/80 leading-relaxed">We began in 1964 as a training centre for the textile industry, set up with technical aid from the Japanese Government. Since then we have added tailoring, photography, engineering, plumbing, catering and more.</p>
               <p className="mt-4 text-white/70 leading-relaxed">Our vision is to be among the best technical training institutions in Ghana, using motivated trainers and appropriate technology to meet industry’s needs and support self-employment.</p>
-              <Link to="/about" className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-primary-900 hover:bg-accent-300">Read our story <ArrowRight className="h-4 w-4" /></Link>
+              <Link to="/about" className="mt-7 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-bold text-primary-900 hover:bg-accent-300">Read our story <ArrowRight className="h-4 w-4" /></Link>
               {stats.length > 0 && <dl className="mt-10 grid grid-cols-3 gap-4">{stats.map(([v, l]) => <div key={l}><dd className="text-3xl font-extrabold text-accent-300">{v}</dd><dt className="text-xs text-white/60">{l}</dt></div>)}</dl>}
             </div>
           </div>
@@ -201,7 +196,7 @@ export default function Home() {
             <p className="mt-4 text-lg text-white/75">Applications are online. It takes about ten minutes.</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link to="/admissions" className="rounded-full bg-accent-500 px-8 py-3.5 text-sm font-bold hover:bg-accent-600">Apply now</Link>
-              <Link to="/contact" className="rounded-full glass-dark px-8 py-3.5 text-sm font-bold hover:bg-white/20">Ask us a question</Link>
+              <Link to="/contact" className="rounded-lg border border-white/50 px-8 py-3.5 text-sm font-bold hover:bg-white/10">Ask us a question</Link>
             </div>
           </div>
         </section>
