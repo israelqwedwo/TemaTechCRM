@@ -1,3 +1,4 @@
+import Photo from '../components/common/Photo';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HelpCircle, ChevronDown, ChevronUp, ClipboardList, BookOpen, MessageCircle, ShieldCheck, ArrowRight } from 'lucide-react';
@@ -18,7 +19,7 @@ export default function Admissions() {
 
   return (
     <div className="min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-300">
-      <section className="bg-slate-900 text-white py-16 sm:py-20 text-center relative overflow-hidden">
+      <section className="bg-slate-900 text-white py-16 sm:py-20 text-center relative overflow-hidden"><Photo slot="student" className="absolute inset-0 size-full opacity-25" /><div aria-hidden className="absolute inset-0 bg-slate-950/75" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(14,131,230,0.2),transparent_50%)]" />
         <div className="max-w-4xl mx-auto px-4 relative z-10 space-y-4">
           <p className="text-xs font-bold uppercase tracking-widest text-primary-300">Admissions information</p>

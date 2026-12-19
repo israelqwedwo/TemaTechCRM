@@ -1,3 +1,4 @@
+import Photo from '../components/common/Photo';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
@@ -43,7 +44,7 @@ export default function Employer() {
     <div className="min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-300">
       
       {/* Header */}
-      <section className="bg-slate-900 text-white py-16 sm:py-20 text-center relative overflow-hidden">
+      <section className="bg-slate-900 text-white py-16 sm:py-20 text-center relative overflow-hidden"><Photo slot="story" className="absolute inset-0 size-full opacity-25" /><div aria-hidden className="absolute inset-0 bg-slate-950/75" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(14,131,230,0.2),transparent_50%)]"></div>
         <div className="max-w-4xl mx-auto px-4 relative z-10 space-y-4">
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">Recruiter & Industrial Partnerships</h1>

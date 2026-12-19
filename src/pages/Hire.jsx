@@ -41,8 +41,8 @@ export default function Hire() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
-      <section className="bg-gradient-to-br from-primary-800 via-primary-900 to-primary-950 text-white pt-14 pb-20 sm:pt-20 sm:pb-24">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+      <section className="relative overflow-hidden bg-gradient-to-br from-primary-800 via-primary-900 to-primary-950 text-white pt-14 pb-20 sm:pt-20 sm:pb-24"><Photo slot="welding" className="absolute inset-0 size-full opacity-25" /><div aria-hidden className="absolute inset-0 bg-primary-950/70" />
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
           <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight max-w-2xl">Need an artisan? Hire one trained at Tema Tech.</h1>
           <p className="mt-4 text-lg text-white/75 max-w-2xl">Welding, wiring, carpentry, plumbing, tailoring and more. Tell us what you need and we will call you with a price.</p>
         </div>
