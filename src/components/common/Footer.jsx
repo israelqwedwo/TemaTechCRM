@@ -67,7 +67,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-white/10 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500">
-          <p>© {currentYear} Tema Technical Institute. All rights reserved.</p>
+          <div className="space-y-2"><p>© {currentYear} Tema Technical Institute. All rights reserved.</p><p className="max-w-3xl leading-relaxed">Photography credits: USAID Africa (public domain); Tahiru Rajab, Korbla Johnny, Gkbediako, Fquasie and Christian Yakubu (CC BY-SA 4.0 via Wikimedia Commons). <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Licence details</a>.</p></div>
           <div className="flex space-x-6 mt-4 sm:mt-0">
             <Link to="/page/privacy" className="hover:underline">Privacy Policy</Link>
             <Link to="/contact" className="hover:underline">Contact</Link>
