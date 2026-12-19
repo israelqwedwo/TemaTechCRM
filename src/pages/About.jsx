@@ -1,5 +1,6 @@
 import useSiteSettings from '../hooks/useSiteSettings';
 import { ShieldCheck, Target, Eye, Award, BookOpen, GraduationCap } from 'lucide-react';
+import Photo from '../components/common/Photo';
 
 export default function About() {
   const st = useSiteSettings();
@@ -12,6 +13,8 @@ export default function About() {
       
       {/* Page Header */}
       <section className="bg-slate-900 text-white py-16 sm:py-20 text-center relative overflow-hidden">
+        <Photo slot="campus" className="absolute inset-0 h-full w-full opacity-25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-950/50" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(14,131,230,0.2),transparent_50%)]"></div>
         <div className="max-w-4xl mx-auto px-4 relative z-10 space-y-4">
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">About Tema Technical Institute</h1>
