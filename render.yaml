@@ -24,3 +24,9 @@ services:
         sync: false
       - key: SEED_DEMO_DATA
         value: "false"
+      # Demo mode: re-creates one account per role and the sample content on every start.
+      # Delete these two when the site goes live on a paid disk.
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: DEMO_AUTOLOAD
+        value: "true"

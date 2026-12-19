@@ -12,6 +12,7 @@ import { audit } from './audit.js';
 import { seedDatabase } from './seed.js';
 import { ensureTtiProgrammes } from './ttiProgrammes.js';
 import { ensureServiceSchema } from './serviceSetup.js';
+import { ensureDemoMode } from './demoSetup.js';
 import authRoutes from './routes/auth.js';
 import postsRoutes from './routes/posts.js';
 import pagesRoutes from './routes/pages.js';
@@ -42,6 +43,7 @@ initDatabase();
 seedDatabase();
 ensureTtiProgrammes();
 ensureServiceSchema();
+ensureDemoMode();
 
 const app = express();
 const PORT = process.env.PORT || 3001;
