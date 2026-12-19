@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, MessageCircle, Phone, ShoppingBag, ImageOff } from 'lucide-react';
+import { Search, MessageCircle, Phone, ShoppingBag } from 'lucide-react';
 import { api } from '../services/api';
 import { input } from '../components/ui';
 import { PHOTOS } from '../config/images';
