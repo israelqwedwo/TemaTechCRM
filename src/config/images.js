@@ -1,28 +1,97 @@
-/** Real photographic image sources for the TemaTech presentation. Replace URLs with approved institute-owned photos when available. */
-const photo = (id, alt) => ({
-  src: `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1600&q=85`,
+/**
+ * Ghana-specific documentary photographs from Wikimedia Commons.
+ * Credits and source links are kept with each image so attribution stays attached to the asset.
+ * These are Ghanaian people, workshops and campuses; they are not represented as Tema Tech Institute photos.
+ */
+const commons = (file, alt, credit, page) => ({
+  src: `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=1400`,
   fallback: null,
   alt,
+  credit,
+  creditUrl: page,
 });
 
-export const PHOTOS = {
-  hero: photo('photo-1581092160562-40aa08e78837', 'Technical students working together in a practical engineering workshop'),
-  welding: photo('photo-1504917595217-d4dc5ebe6122', 'Metal fabrication and welding workshop'),
-  electrical: photo('photo-1581092921461-eab62e97a780', 'Electrical and engineering practical training'),
-  fashion: photo('photo-1529139574466-a303027c1d8b', 'Fashion design and garment styling'),
-  campus: photo('photo-1523050854058-8df90110c9f1', 'Students walking through a university campus'),
-  story: photo('photo-1521737711867-e3b97375f902', 'Students and instructors collaborating on a project'),
+const PHOTOS = {
+  hero: commons(
+    'A Student Welder Exhibiting His Talent At Tamale Technical University Practice.jpg',
+    'A Ghanaian technical university student demonstrating welding skills',
+    'Tahiru Rajab · CC BY-SA 4.0',
+    'https://commons.wikimedia.org/wiki/File:A_Student_Welder_Exhibiting_His_Talent_At_Tamale_Technical_University_Practice.jpg'
+  ),
+  welding: commons(
+    'A Student Welder Exhibiting His Talent At Tamale Technical University Practice.jpg',
+    'A Ghanaian student practising welding at a technical university',
+    'Tahiru Rajab · CC BY-SA 4.0',
+    'https://commons.wikimedia.org/wiki/File:A_Student_Welder_Exhibiting_His_Talent_At_Tamale_Technical_University_Practice.jpg'
+  ),
+  electrical: commons(
+    'Technical trainings in Ghana.jpg',
+    'Technical skills training in Ghana',
+    'Christian Yakubu · CC BY-SA 4.0',
+    'https://commons.wikimedia.org/wiki/File:Technical_trainings_in_Ghana.jpg'
+  ),
+  fashion: commons(
+    'A Ghanaian Fasion Designer.jpg',
+    'A Ghanaian fashion designer sewing a garment',
+    'Gkbediako · CC BY-SA 4.0',
+    'https://commons.wikimedia.org/wiki/File:A_Ghanaian_Fasion_Designer.jpg'
+  ),
+  campus: commons(
+    'Entrance of Accra Technical Training Center.jpg',
+    'Entrance of a technical training centre in Accra, Ghana',
+    'Benard 930 · CC BY-SA 4.0',
+    'https://commons.wikimedia.org/wiki/File:Entrance_of_Accra_Technical_Training_Center.jpg'
+  ),
+  story: commons(
+    'Webster University Ghana Undergraduates.jpg',
+    'Undergraduate students at a Ghanaian university',
+    'OwusuCitadel · CC BY-SA 4.0',
+    'https://commons.wikimedia.org/wiki/File:Webster_University_Ghana_Undergraduates.jpg'
+  ),
+  tailoring: commons(
+    'Workers in the Ghana dressmaking factory.jpg',
+    'Workers in a Ghanaian dressmaking workshop',
+    'Kojo Gyenyame · CC BY-SA 4.0',
+    'https://commons.wikimedia.org/wiki/File:Workers_in_the_Ghana_dressmaking_factory.jpg'
+  ),
+  student: commons(
+    'Technical trainings in Ghana 23444.jpg',
+    'Technical training activity in Ghana',
+    'Christian Yakubu · CC BY-SA 4.0',
+    'https://commons.wikimedia.org/wiki/File:Technical_trainings_in_Ghana_23444.jpg'
+  ),
 };
 
-/** Select a relevant photograph for each programme card, with varied fallbacks. */
+export { PHOTOS };
+
 export function getProgramPhoto(program = {}) {
   const label = `${program.name || ''} ${program.category || ''} ${program.description || ''}`.toLowerCase();
-  if (/weld|fabricat|metal|mechanic|automotive|machin|fitting/.test(label)) return photo('photo-1504917595217-d4dc5ebe6122', 'Metal fabrication practical training');
-  if (/electr|electron|solar|refrigerat|air condition|telecom|computer|ict|network/.test(label)) return photo('photo-1581092921461-eab62e97a780', 'Electrical and technical practical training');
-  if (/fashion|garment|tailor|textile|dress|sew/.test(label)) return photo('photo-1529139574466-a303027c1d8b', 'Fashion and garment design');
-  if (/construct|build|mason|carpent|wood|plumb|civil/.test(label)) return photo('photo-1504307651254-35680f356dfd', 'Construction and building skills training');
-  if (/cater|food|hospitality|cook|hotel/.test(label)) return photo('photo-1556911220-bff31c812dba', 'Hospitality and food preparation training');
-  if (/business|account|market|office|secretar/.test(label)) return photo('photo-1521737711867-e3b97375f902', 'Students collaborating on a project');
-  if (/graphic|design|photo|art|print/.test(label)) return photo('photo-1545235617-9465d2a55698', 'Creative design workspace');
-  return photo('photo-1581092160562-40aa08e78837', 'Students learning practical technical skills');
+  if (/weld|fabricat|metal|forge/.test(label)) return PHOTOS.welding;
+  if (/electr|electron|solar|refrigerat|air condition|telecom|computer|ict|network/.test(label)) return PHOTOS.electrical;
+  if (/fashion|garment|tailor|textile|dress|sew/.test(label)) return PHOTOS.fashion;
+  if (/construct|build|mason|carpent|wood|plumb|civil/.test(label)) return PHOTOS.student;
+  if (/cater|food|hospitality|cook|hotel/.test(label)) return PHOTOS.story;
+  if (/business|account|market|office|secretar|management/.test(label)) return PHOTOS.story;
+  if (/graphic|design|photo|art|print/.test(label)) return PHOTOS.fashion;
+  if (/mechanic|automotive|motor|vehicle|machin|fitting/.test(label)) return PHOTOS.welding;
+  return PHOTOS.student;
+}
+
+export function getProductPhoto(product = {}) {
+  const label = `${product.title || ''} ${product.description || ''} ${product.seller_trade || ''} ${product.category || ''}`.toLowerCase();
+  if (/cloth|dress|shirt|fashion|tailor|sew|fabric|bag/.test(label)) return PHOTOS.tailoring;
+  if (/weld|metal|gate|iron|fabricat/.test(label)) return PHOTOS.welding;
+  if (/electr|wire|solar|lamp|repair|computer|phone/.test(label)) return PHOTOS.electrical;
+  if (/wood|furniture|chair|table|carpent/.test(label)) return PHOTOS.student;
+  if (/food|cake|cater|snack|bread/.test(label)) return PHOTOS.story;
+  return PHOTOS.student;
+}
+
+export function getArticlePhoto(post = {}) {
+  const label = `${post.title || ''} ${post.excerpt || ''} ${post.category_name || ''} ${post.content || ''}`.toLowerCase();
+  if (/weld|fabricat|metal/.test(label)) return PHOTOS.welding;
+  if (/electr|engineer|technology|computer|ict|innovation/.test(label)) return PHOTOS.electrical;
+  if (/fashion|tailor|garment|dress|sew/.test(label)) return PHOTOS.fashion;
+  if (/campus|student|graduat|admission|award|event|sports/.test(label)) return PHOTOS.story;
+  return PHOTOS.student;
 }
