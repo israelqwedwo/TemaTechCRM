@@ -5,6 +5,7 @@ import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import SafeHtml from '../components/SafeHtml';
 import { useToast } from '../components/ui';
+import Photo from '../components/common/Photo';
 
 export default function BlogPost() {
   const { slug } = useParams();
@@ -54,9 +55,7 @@ export default function BlogPost() {
         By {post.author_name} · {post.published_at ? new Date(post.published_at).toLocaleDateString() : ''}
       </p>
 
-      {post.featured_image && (
-        <img src={post.featured_image} alt={post.title} className="w-full h-64 sm:h-96 object-cover rounded-2xl my-8" />
-      )}
+      <div className="my-8 overflow-hidden rounded-2xl">{post.featured_image ? <img src={post.featured_image} alt={post.title} className="w-full h-64 sm:h-96 object-cover" /> : <Photo slot="classroom" className="w-full h-64 sm:h-96" alt={`Ghanaian technical education: ${post.title}`} />}</div>
 
       <SafeHtml className="prose prose-slate dark:prose-invert mt-8 max-w-none" html={post.content} />
 
