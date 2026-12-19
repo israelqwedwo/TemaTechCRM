@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, BookOpen, GraduationCap, ArrowRight, RefreshCw } from 'lucide-react';
 import { api } from '../services/api';
+import Photo from '../components/common/Photo';
 
 export default function Courses() {
   const [programs, setPrograms] = useState([]);
@@ -57,17 +58,20 @@ export default function Courses() {
           <>
             <p className="text-xs text-slate-500 text-center">{filteredPrograms.length} programme{filteredPrograms.length === 1 ? '' : 's'} · {courseCount} course{courseCount === 1 ? '' : 's'}</p>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {filteredPrograms.map(program => (
-                <article key={program.id} className="bg-white border border-slate-200/70 rounded-3xl p-6 shadow-sm flex flex-col gap-4 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:border-primary-200">
-                  <div className="h-12 w-12 rounded-2xl bg-primary-50 dark:bg-primary-950/40 flex items-center justify-center"><GraduationCap className="h-6 w-6 text-primary-700 dark:text-primary-300"/></div>
-                  <div><h2 className="text-lg font-extrabold">{program.name}</h2>{program.category && <p className="text-xs font-semibold text-accent-600 mt-1">{program.category}</p>}{program.description && <p className="text-sm text-slate-500 mt-3">{program.description}</p>}</div>
-                  <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
+              {filteredPrograms.map(program => {
+                const name = String(program.name || '').toLowerCase();
+                const photoSlot = /fashion|tailor|garment|sewing/.test(name) ? 'fashion' : /elect|solar|electronics/.test(name) ? 'electrical' : /carpent|wood|furniture|construction|building/.test(name) ? 'carpentry' : /weld|metal|fabricat/.test(name) ? 'welding' : 'trade';
+                return (
+                <article key={program.id} className="bg-white border border-slate-200/70 rounded-3xl overflow-hidden shadow-sm flex flex-col gap-4 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:border-primary-200">
+                  <div className="h-48 overflow-hidden"><Photo slot={photoSlot} className="w-full h-full transition-transform duration-700 hover:scale-105" alt={`${program.name} practical training in Ghana`} /></div>
+                  <div className="px-6"><h2 className="text-lg font-extrabold">{program.name}</h2>{program.category && <p className="text-xs font-semibold text-accent-600 mt-1">{program.category}</p>}{program.description && <p className="text-sm text-slate-500 mt-3">{program.description}</p>}</div>
+                  <div className="mx-6 border-t border-slate-100 dark:border-slate-800 pt-4">
                     <p className="text-xs font-bold text-slate-400 mb-2">Courses</p>
                     {program.courses.length ? <ul className="space-y-2">{program.courses.map(course => <li key={course.id} className="flex items-start gap-2 text-sm"><BookOpen className="h-4 w-4 mt-0.5 text-primary-600 shrink-0"/><span>{course.code ? `${course.code} — ` : ''}{course.name}</span></li>)}</ul> : <p className="text-sm text-slate-500">The course list for this programme will be published by the school.</p>}
                   </div>
-                  <div className="mt-auto pt-2"><Link to="/contact" className="inline-flex items-center gap-2 text-sm font-bold text-primary-700 dark:text-primary-300 hover:underline">Ask about this programme <ArrowRight className="h-4 w-4"/></Link></div>
+                  <div className="mx-6 mb-6 mt-auto pt-2"><Link to="/contact" className="inline-flex items-center gap-2 text-sm font-bold text-primary-700 dark:text-primary-300 hover:underline">Ask about this programme <ArrowRight className="h-4 w-4"/></Link></div>
                 </article>
-              ))}
+              );})}
             </div>
           </>
         ) : (
