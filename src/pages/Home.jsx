@@ -15,6 +15,8 @@ function Sweep({ flip = false, className = 'text-primary-950' }) {
   );
 }
 
+const newsPhotoSlot = (post) => { const t = `${post.category_name || ''} ${post.title || ''}`.toLowerCase(); return /fashion|tailor|sew/.test(t) ? 'fashion' : /elect|solar|technology/.test(t) ? 'electrical' : /weld|metal|fabricat/.test(t) ? 'welding' : /wood|carpent|furniture/.test(t) ? 'carpentry' : 'classroom'; };
+
 const FEATURED = [
   { slot: 'welding', match: /welding/i, fallbackTitle: 'Welding and Fabrication' },
   { slot: 'electrical', match: /electrical/i, fallbackTitle: 'Electrical Installation Work' },
@@ -159,7 +161,7 @@ export default function Home() {
               <div className="mt-8 grid gap-6 md:grid-cols-3">
                 {posts.map((post) => (
                   <Link key={post.id} to={`/blog/${post.slug}`} className="reveal group">
-                    <div className="aspect-[16/10] w-full rounded-2xl overflow-hidden mb-4">{post.featured_image ? <img src={post.featured_image} alt={post.title} loading="lazy" className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" /> : <Photo slot="classroom" className="h-full w-full group-hover:scale-105 transition-transform duration-500" alt={`Ghanaian school news: ${post.title}`} />}</div>
+                    <div className="aspect-[16/10] w-full rounded-2xl overflow-hidden mb-4">{post.featured_image ? <img src={post.featured_image} alt={post.title} loading="lazy" className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" /> : <Photo slot={newsPhotoSlot(post)} className="h-full w-full group-hover:scale-105 transition-transform duration-500" alt={`Ghanaian school news: ${post.title}`} />}</div>
                     <p className="text-xs font-bold text-accent-600">{post.category_name}</p>
                     <h3 className="mt-1 text-lg font-extrabold text-slate-900 group-hover:text-primary-700">{post.title}</h3>
                     <p className="mt-2 text-sm text-slate-600 line-clamp-2">{post.excerpt}</p>
