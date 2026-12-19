@@ -24,11 +24,11 @@ export default function Blog() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="mb-10 space-y-2">
+      <div className="relative mb-10 overflow-hidden rounded-3xl bg-primary-950 px-7 py-10 sm:px-10 sm:py-14 text-white"><Photo slot="classroom" className="absolute inset-0 h-full w-full opacity-30" /><div className="absolute inset-0 bg-gradient-to-r from-primary-950/95 via-primary-950/80 to-primary-950/45" /><div className="relative z-10 space-y-2">
         <span className="eyebrow-premium"><FileText className="h-4 w-4" /> TTI Newsroom</span>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">News &amp; Events</h1>
-        <p className="text-slate-500">Announcements, achievements and stories from Tema Technical Institute.</p>
-      </div>
+        <p className="text-white/80">Announcements, achievements and stories from Tema Technical Institute.</p>
+      </div></div>
 
       <div className="relative mb-8 max-w-md">
         <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
