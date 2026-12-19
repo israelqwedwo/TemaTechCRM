@@ -57,7 +57,7 @@ export default function BlogPost() {
       <p className="text-sm text-slate-400 mt-4">By {post.author_name} · {post.published_at ? new Date(post.published_at).toLocaleDateString() : ''}</p>
 
       <figure className="my-8">
-        <img src={articleImage} alt={post.title} title={!post.featured_image ? `Photo: ${fallback.credit}` : post.title} className="w-full h-64 sm:h-[28rem] object-cover rounded-2xl" />
+        <img src={articleImage} alt={post.title} title={!post.featured_image ? `Photo: ${fallback.credit}` : post.title} onError={(e) => { e.currentTarget.src = fallback.src; }} className="w-full h-64 sm:h-[28rem] object-cover rounded-2xl" />
         {!post.featured_image && <figcaption className="mt-2 text-xs text-slate-400">Illustrative Ghana photo · <a href={fallback.creditUrl} target="_blank" rel="noopener noreferrer" className="underline">{fallback.credit}</a></figcaption>}
       </figure>
 

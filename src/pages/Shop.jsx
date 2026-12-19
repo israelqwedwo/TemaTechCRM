@@ -46,7 +46,7 @@ export default function Shop() {
               return (
                 <article key={p.id} className={`flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm ${p.status === 'sold' ? 'opacity-75' : ''}`}>
                   <div className="relative aspect-[4/3] bg-slate-100">
-                    <img src={image} alt={p.title || fallback.alt} title={!p.image ? `Photo: ${fallback.credit}` : p.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                    <img src={image} alt={p.title || fallback.alt} title={!p.image ? `Photo: ${fallback.credit}` : p.title} loading="lazy" decoding="async" onError={(e) => { if (e.currentTarget.src !== fallback.src) e.currentTarget.src = fallback.src; }} className="h-full w-full object-cover" />
                     {p.status === 'sold' && <span className="absolute left-3 top-3 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Sold</span>}
                   </div>
                   <div className="flex flex-1 flex-col p-5">

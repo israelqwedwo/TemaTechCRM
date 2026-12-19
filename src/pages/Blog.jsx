@@ -41,7 +41,7 @@ export default function Blog() {
             return (
               <Link key={post.id} to={`/blog/${post.slug}`} className="glass-card hover:shadow-lg transition-all group overflow-hidden p-0 flex flex-col">
                 <div className="relative overflow-hidden">
-                  <img src={post.featured_image || fallback.src} alt={post.title} title={!post.featured_image ? `Photo: ${fallback.credit}` : post.title} loading="lazy" className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <img src={post.featured_image || fallback.src} alt={post.title} title={!post.featured_image ? `Photo: ${fallback.credit}` : post.title} loading="lazy" onError={(e) => { e.currentTarget.src = fallback.src; }} className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" />
                   {!post.featured_image && <a href={fallback.creditUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="absolute bottom-2 right-3 rounded bg-black/60 px-2 py-1 text-[9px] text-white">Photo: {fallback.credit}</a>}
                 </div>
                 <div className="p-6 flex flex-col flex-grow justify-between">
