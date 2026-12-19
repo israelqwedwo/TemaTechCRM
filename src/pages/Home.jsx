@@ -37,14 +37,14 @@ export default function Home() {
 
   return (
     <div className="text-slate-800">
-      <section className="hero-stage bg-primary-950" aria-label="Welcome">
+      <section className="relative isolate min-h-[min(900px,calc(100svh-4rem))] overflow-hidden bg-primary-950" aria-label="Welcome">
         <Photo slot="hero" eager className="absolute inset-0 size-full" />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-950 via-primary-950/55 to-primary-950/30" />
-        <div className="relative z-10 h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-end pb-24 sm:pb-28 pt-28">
+        <div aria-hidden className="absolute inset-0 z-10 bg-gradient-to-t from-primary-950/95 via-primary-950/60 to-primary-950/35" />
+        <div className="relative z-20 min-h-[min(900px,calc(100svh-4rem))] max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-end pb-20 sm:pb-24 pt-32">
           <div className="grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
-            <div className="text-white">
-              <h1 className="text-[clamp(2.6rem,6.4vw,5.2rem)] font-extrabold leading-[0.98] tracking-tight animate-[fadeUp_.8s_ease_both]">{settings.hero_title || 'Skills that build Ghana'}</h1>
-              <p className="mt-5 max-w-xl text-lg text-white/85 leading-relaxed animate-[fadeUp_.8s_.12s_ease_both]">{settings.hero_subtitle || 'Tema Technical Institute trains the electricians, welders, mechanics, designers and technicians that industry depends on.'}</p>
+            <div className="text-white max-w-3xl"><p className="mb-5 inline-flex items-center rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-white/90">Tema Technical Institute · Tema, Ghana</p>
+              <h1 className="text-[clamp(2.6rem,6.4vw,5.2rem)] font-extrabold leading-[0.98] tracking-tight drop-shadow-lg animate-[fadeUp_.8s_ease_both]">{settings.hero_title || 'Skills that build Ghana'}</h1>
+              <p className="mt-5 max-w-2xl text-lg sm:text-xl text-white leading-relaxed drop-shadow-md animate-[fadeUp_.8s_.12s_ease_both]">{settings.hero_subtitle || 'Tema Technical Institute trains the electricians, welders, mechanics, designers and technicians that industry depends on.'}</p>
               <div className="mt-8 flex flex-wrap gap-3 animate-[fadeUp_.8s_.24s_ease_both]">
                 <Link to="/admissions" className="inline-flex items-center gap-2 rounded-full bg-accent-500 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-accent-500/30 hover:bg-accent-600">Apply now <ArrowRight className="h-4 w-4" /></Link>
                 <Link to="/courses" className="inline-flex items-center rounded-full glass-dark px-7 py-3.5 text-sm font-bold text-white hover:bg-white/20">See programmes</Link>
