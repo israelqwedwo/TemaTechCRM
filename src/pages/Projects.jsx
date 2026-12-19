@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Hammer, Cpu, Cog, Scissors, HardDrive, FolderOpen, RefreshCw, ArrowRight } from 'lucide-react';
+import { Search, FolderOpen, RefreshCw, ArrowRight } from 'lucide-react';
 import { api } from '../services/api';
 import Photo from '../components/common/Photo';
 
@@ -36,15 +36,6 @@ export default function Projects() {
       return matchesSearch && (selectedCat === 'All' || project.category === selectedCat);
     });
   }, [projects, search, selectedCat]);
-
-  const getCategoryIcon = (category = '') => {
-    const value = category.toLowerCase();
-    if (value.includes('electrical') || value.includes('power')) return Cpu;
-    if (value.includes('mechanical') || value.includes('automotive')) return Cog;
-    if (value.includes('fashion') || value.includes('textile')) return Scissors;
-    if (value.includes('ict') || value.includes('computer') || value.includes('network')) return HardDrive;
-    return Hammer;
-  };
 
   return (
     <div className="min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-300">
