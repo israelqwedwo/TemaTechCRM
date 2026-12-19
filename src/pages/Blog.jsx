@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, Search } from 'lucide-react';
 import { api } from '../services/api';
+import Photo from '../components/common/Photo';
 
 export default function Blog() {
   const [posts, setPosts] = useState([]);
@@ -48,13 +49,7 @@ export default function Blog() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((post) => (
             <Link key={post.id} to={`/blog/${post.slug}`} className="glass-card hover:shadow-lg transition-all group overflow-hidden p-0 flex flex-col">
-              {post.featured_image ? (
-                <img src={post.featured_image} alt={post.title} className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" />
-              ) : (
-                <div className="w-full h-48 bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
-                  <FileText className="h-8 w-8" />
-                </div>
-              )}
+              <div className="h-52 overflow-hidden">{post.featured_image ? <img src={post.featured_image} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" /> : <Photo slot="classroom" className="w-full h-full group-hover:scale-105 transition-transform duration-500" alt={`Ghanaian technical education story: ${post.title}`} />}</div>
               <div className="p-6 flex flex-col flex-grow justify-between">
                 <div>
                   <span className="inline-block bg-primary-50 text-primary-700 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide">{post.category_name || 'General'}</span>
