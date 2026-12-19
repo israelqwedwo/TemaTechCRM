@@ -184,59 +184,48 @@ export function loadSampleData(actorId = 1) {
       try { ins('job_applications', "INSERT INTO job_applications (job_id, student_id, student_name, resume_url, status) VALUES (?, ?, ?, ?, ?)", jobIds[j], gradUsers[g], gradName, `${slug(gradName)}-cv.pdf`, st); } catch { /* column set differs */ }
     });
 
-    // ---- a live academic term so every dashboard has something to show
-    const period = db.prepare("SELECT id FROM academic_periods WHERE status = 'active' LIMIT 1").get()
-      || { id: ins('academic_periods', "INSERT INTO academic_periods (name, start_date, end_date, status) VALUES ('Semester 1 · 2026/27', '2026-09-07', '2026-12-18', 'active')") };
-    const programId = progIds.EIN;
-    const cIds = db.prepare('SELECT id FROM academic_courses WHERE program_id = ? ORDER BY code').all(programId).map((r) => r.id);
+    // ---- shop: products made by the sample graduates (one waiting for review, one sold)
+    const PRODUCTS = [
+      ['Mahogany study table', 'Solid mahogany desk, 120 cm wide, with two drawers. Made in the carpentry workshop.', 850, 0, 'approved'],
+      ['Kente tote bag', 'Hand sewn tote bag in woven kente, fully lined, with a zip pocket.', 120, 1, 'approved'],
+      ['Steel gate, single leaf', 'Powder-coated mild steel gate, 1 m wide. Custom sizes on request.', 1400, 2, 'approved'],
+      ['Wooden shoe rack', 'Four-tier shoe rack in sanded and varnished wood.', 260, 0, 'approved'],
+      ['Phone charging station', 'Wall-mounted four-port charger with surge protection, built and tested by an electronics graduate.', 180, 3, 'approved'],
+      ['Ankara office shirt', 'Tailored to your size. Choose from three Ankara prints.', 150, 1, 'sold'],
+      ['School bench set (2)', 'Two sturdy benches for a classroom or church. Price for the pair.', null, 2, 'pending'],
+    ];
+    PRODUCTS.forEach(([title, description, price, g, status], i) => {
+      ins('products', 'INSERT INTO products (seller_account_id, title, description, price_ghs, image, contact, status) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        gradUsers[g % gradUsers.length], title, description, price, `/samples/project-${i + 1}.svg`, `+233 20 000 00${10 + g}`, status);
+    });
 
-    const bands = [{ grade: 'A', min: 80, max: 100 }, { grade: 'B', min: 70, max: 79.99 }, { grade: 'C', min: 60, max: 69.99 }, { grade: 'D', min: 50, max: 59.99 }, { grade: 'E', min: 40, max: 49.99 }, { grade: 'F', min: 0, max: 39.99 }];
-    if (!db.prepare("SELECT 1 FROM academic_grading_rules WHERE program_id = ? AND status = 'active'").get(programId)) {
-      ins('academic_grading_rules', "INSERT INTO academic_grading_rules (program_id, name, rules_json, status, created_by_account_id) VALUES (?, 'Sample grading scale', ?, 'active', ?)", programId, JSON.stringify({ bands }), admin.id);
-    }
-
-    // students: demo student + 6 sample students
-    const people = [];
-    const demo = db.prepare("SELECT a.person_id, u.id AS uid FROM users u JOIN accounts a ON a.id = u.id WHERE u.email = 'student@tti.edu.gh'").get();
-    if (demo) people.push({ person: demo.person_id, uid: demo.uid, demo: true });
-    STUDENT_NAMES.forEach((n, i) => { const { uid, pid } = makeUser(n, `${slug(n)}@sample.tti.edu.gh`, 'Student', `/samples/av-${(i % 10) + 1}.svg`); people.push({ person: pid, uid }); });
-    for (const p of people) {
-      let sp = db.prepare('SELECT id FROM student_profiles WHERE person_id = ?').get(p.person);
-      if (!sp) sp = { id: ins('student_profiles', "INSERT INTO student_profiles (person_id, status) VALUES (?, 'active')", p.person) };
-      if (!db.prepare('SELECT 1 FROM student_enrollments WHERE student_profile_id = ? AND academic_period_id = ?').get(sp.id, period.id)) {
-        ins('student_enrollments', "INSERT INTO student_enrollments (student_profile_id, program_id, academic_period_id, student_number, status, admitted_at) VALUES (?, ?, ?, ?, 'active', datetime('now'))", sp.id, programId, period.id, nextStudentNumber());
+    // ---- artisan requests at every stage so the staff screen is not empty
+    const svc = (code) => db.prepare('SELECT id FROM service_catalog WHERE code = ?').get(code)?.id;
+    const REQUESTS = [
+      ['WELD', 'Need a sliding gate 3 m wide with a pedestrian door', 'East Legon, Accra', 'Nana Yaw Owusu', '024 000 1101', null],
+      ['ELEC', 'Wiring for a new two bedroom house, about 14 points', 'Ashaiman', 'Mavis Tetteh', '020 000 1102', 2400],
+      ['CARP', 'Fitted wardrobes for two bedrooms and a kitchen cabinet', 'Tema Community 1', 'Kwesi Anane', '027 000 1103', 5200],
+      ['PLUM', 'Install a 2000 litre tank and run new pipes to the kitchen', 'Sakumono', 'Akosua Danquah', '050 000 1104', 1800],
+      ['TAIL', 'School uniforms for 25 children', 'Tema Community 7', 'Sister Comfort', '024 000 1105', 3000],
+      ['AUTO', 'Service for 4 delivery vans', 'Tema Industrial Area', 'Armah Auto Care', '027 000 1106', 2200],
+    ];
+    const artisanProfiles = db.prepare("SELECT id FROM student_profiles ORDER BY id DESC LIMIT 2").all().map((r) => r.id);
+    REQUESTS.forEach(([code, desc, loc, name, phone, amount], i) => {
+      const sid = svc(code); if (!sid) return;
+      const rid = ins('service_requests', "INSERT INTO service_requests (customer_account_id, service_id, location, description, contact_name, contact_phone, status, created_at) VALUES (NULL, ?, ?, ?, ?, ?, ?, datetime('now', ?))",
+        sid, loc, desc, name, phone, i === 0 ? 'submitted' : i === 1 ? 'quoted' : 'contracted', `-${i + 1} days`);
+      if (amount == null) return;
+      const qid = ins('service_quotes', 'INSERT INTO service_quotes (request_id, amount, notes, status, created_by) VALUES (?, ?, ?, ?, ?)', rid, amount, 'Materials and labour included', i === 1 ? 'sent' : 'approved', admin.id);
+      if (i < 3) return;
+      const cstat = ['', '', '', 'awaiting_payment', 'in_progress', 'completed'][i];
+      const team = i >= 4 ? `Team ${String.fromCharCode(64 + i - 2)}` : null;
+      const cid = ins('service_contracts', 'INSERT INTO service_contracts (request_id, quote_id, customer_account_id, amount, status, assigned_team) VALUES (?, ?, NULL, ?, ?, ?)', rid, qid, amount, cstat, team);
+      if (i >= 4) {
+        const aid = ins('service_assignments', 'INSERT INTO service_assignments (contract_id, team_name, status) VALUES (?, ?, ?)', cid, team, 'assigned');
+        artisanProfiles.forEach((p) => db.prepare('INSERT OR IGNORE INTO service_assignment_students (assignment_id, student_profile_id) VALUES (?, ?)').run(aid, p));
+        ins('service_updates', 'INSERT INTO service_updates (contract_id, status, progress_percent, note, created_by) VALUES (?, ?, ?, ?, ?)', cid, 'in_progress', i === 4 ? 40 : 100, i === 4 ? 'Pipes are laid. Fitting the tank tomorrow.' : 'All vans serviced and test driven.', admin.id);
       }
-    }
-    const before = new Set(db.prepare('SELECT id FROM course_enrollments').all().map((r) => r.id));
-    syncCourseEnrollments(programId, period.id);
-    for (const r of db.prepare('SELECT id FROM course_enrollments').all()) if (!before.has(r.id)) reg('course_enrollments', r.id);
-
-    const teacher = db.prepare("SELECT id FROM users WHERE email = 'teacher@tti.edu.gh'").get();
-    const instructor = db.prepare("SELECT id FROM users WHERE email = 'instructor@tti.edu.gh'").get() || teacher;
-    const plan = [[0, teacher, 'PUBLISHED'], [1, teacher, 'PUBLISHED'], [2, teacher, 'DRAFT'], [3, instructor, 'SUBMITTED']];
-    for (const [ci, who, state] of plan) {
-      if (!who || !cIds[ci]) continue;
-      if (db.prepare('SELECT 1 FROM course_teaching_assignments WHERE course_id = ? AND academic_period_id = ?').get(cIds[ci], period.id)) continue;
-      const asg = ins('course_teaching_assignments', 'INSERT INTO course_teaching_assignments (course_id, academic_period_id, instructor_account_id, created_by_account_id) VALUES (?, ?, ?, ?)', cIds[ci], period.id, who.id, admin.id);
-      const gb = ins('gradebook_sets', "INSERT INTO gradebook_sets (teaching_assignment_id, status) VALUES (?, 'DRAFT')", asg);
-      const specs = [['Quiz 1', 'quiz', 20, 20], ['Mid-semester test', 'test', 50, 30], ['Practical assessment', 'practical', 100, 50]];
-      const assessments = specs.map(([n, t, max, w]) => ins('assessments', 'INSERT INTO assessments (course_id, academic_period_id, name, assessment_type, max_score, weight, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)', cIds[ci], period.id, n, t, max, w, who.id));
-      const enrolls = db.prepare('SELECT id FROM course_enrollments WHERE course_id = ?').all(cIds[ci]);
-      assessments.forEach((aid, ai) => {
-        if (state === 'DRAFT' && ai > 0) return; // teacher still has marks to enter
-        const max = specs[ai][2];
-        for (const e of enrolls) {
-          const score = Math.round(max * (0.5 + rnd() * 0.45) * 2) / 2;
-          ins('assessment_results', 'INSERT INTO assessment_results (assessment_id, course_enrollment_id, score, entered_by) VALUES (?, ?, ?, ?)', aid, e.id, score, who.id);
-        }
-      });
-      if (state === 'PUBLISHED') {
-        db.prepare("UPDATE gradebook_sets SET status='PUBLISHED', submitted_by_account_id=?, submitted_at=datetime('now','-5 days'), reviewed_by_account_id=?, reviewed_at=datetime('now','-4 days'), published_by_account_id=?, published_at=datetime('now','-3 days') WHERE id=?").run(who.id, admin.id, admin.id, gb);
-        db.prepare("UPDATE assessments SET published_at = datetime('now','-3 days') WHERE course_id = ? AND academic_period_id = ?").run(cIds[ci], period.id);
-      } else if (state === 'SUBMITTED') {
-        db.prepare("UPDATE gradebook_sets SET status='SUBMITTED', submitted_by_account_id=?, submitted_at=datetime('now','-1 days') WHERE id=?").run(who.id, gb);
-      }
-    }
+    });
 
     // ---- admissions queue
     APPLICANTS.forEach(([n, status], i) => {
@@ -246,43 +235,17 @@ export function loadSampleData(actorId = 1) {
         n, PROGRAMMES.find((p) => p[0] === progCode)[1], `${slug(n)}@sample.tti.edu.gh`, status, 'BECE result slip (sample)', pid, progIds[progCode], `-${i + 1} days`);
     });
 
-    // ---- timetable, attendance, notices and notifications
-    const asgs = db.prepare('SELECT id, course_id, instructor_account_id FROM course_teaching_assignments WHERE academic_period_id = ? ORDER BY id').all(period.id);
-    const lessons = [[[1, '08:00', '09:30', 'Workshop A'], [3, '10:00', '11:30', 'Room 4']], [[2, '08:00', '09:30', 'Room 4'], [4, '12:30', '14:00', 'Workshop A']], [[1, '10:00', '11:30', 'Drawing Studio'], [5, '08:00', '09:30', 'Drawing Studio']], [[3, '13:00', '14:30', 'Lab 2'], [5, '10:00', '11:30', 'Lab 2']]];
-    asgs.forEach((g, i) => (lessons[i % lessons.length] || []).forEach(([wd, st, en, room]) => ins('timetable_slots', 'INSERT INTO timetable_slots (teaching_assignment_id, weekday, start_time, end_time, room) VALUES (?, ?, ?, ?, ?)', g.id, wd, st, en, room)));
-    const schoolDays = []; for (let d = 1; schoolDays.length < 8; d++) { const dt = new Date(Date.now() - d * 864e5); if (dt.getDay() % 6 !== 0) schoolDays.push(dt.toISOString().slice(0, 10)); }
-    asgs.slice(0, 3).forEach((g) => classRoster(g.id).forEach((st, si) => schoolDays.forEach((day, di) => {
-      const roll = ((si * 7 + di * 3 + g.id) % 20);
-      const status = roll === 0 ? 'absent' : roll === 7 ? 'late' : roll === 13 ? 'excused' : si === 2 && di % 3 === 0 ? 'absent' : 'present';
-      ins('attendance', 'INSERT INTO attendance (teaching_assignment_id, course_enrollment_id, date, status, marked_by) VALUES (?, ?, ?, ?, ?)', g.id, st.course_enrollment_id, day, status, g.instructor_account_id);
-    })));
-    ins('announcements', 'INSERT INTO announcements (teaching_assignment_id, title, body, author_account_id) VALUES (NULL, ?, ?, ?)', 'Welcome to the new TTI portal', 'Sign in to see your timetable, marks and notices in one place. Teachers: open My Classes to take attendance and enter marks. Need help? Use the ? button on any page.', admin.id);
-    ins('announcements', 'INSERT INTO announcements (teaching_assignment_id, title, body, author_account_id) VALUES (NULL, ?, ?, ?)', 'Mid-semester tests start Monday', 'Mid-semester tests begin next Monday. Check your timetable for the room, and bring your student ID.', admin.id);
-    if (asgs[0]) ins('announcements', 'INSERT INTO announcements (teaching_assignment_id, title, body, author_account_id) VALUES (?, ?, ?, ?)', asgs[0].id, 'Bring your safety boots to the next workshop', 'No safety boots, no workshop. We will be wiring the practice boards on Thursday.', asgs[0].instructor_account_id);
-    const nt = (email, kind, title, body, ago) => { const u = db.prepare('SELECT id FROM users WHERE email = ?').get(email); if (u) ins('notifications', "INSERT INTO notifications (account_id, kind, title, body, link, created_at) VALUES (?, ?, ?, ?, '/dashboard', datetime('now', ?))", u.id, kind, title, body, ago); };
-    nt('student@tti.edu.gh', 'results', 'Results published: Electrical Theory & Safety', 'Your marks for this course are now available in My Results.', '-3 days');
-    nt('student@tti.edu.gh', 'notice', 'Mid-semester tests start Monday', 'Check your timetable for the room, and bring your student ID.', '-1 days');
-    nt('parent@tti.edu.gh', 'results', 'Results published: Electrical Theory & Safety', 'New results are available in the Report Cards tab.', '-3 days');
-    nt('parent@tti.edu.gh', 'attendance', 'Sample Student was absent', 'Sample Student was marked absent in Electrical Theory & Safety.', '-2 days');
-    nt('teacher@tti.edu.gh', 'results', 'Published: Electrical Theory & Safety', 'The registry published your class results.', '-3 days');
-    nt('registrar@tti.edu.gh', 'review', 'A class is waiting for your check', 'Instrumentation & Controls was sent by its teacher for review.', '-1 days');
-
     // ---- enquiries and help requests for the office/staff dashboard
     [['Kojo Mensah', 'Mensah Electricals', 'kojo@mensah-electricals.example', '+233 24 000 0101', 'Website contact form: Need 3 apprentices for a wiring job in Tema'],
      ['Abena Frimpong', 'Frimpong Fashion House', 'abena@frimpong-fashion.example', '+233 20 000 0102', 'Website contact form: Interested in graduate tailors'],
      ['Nii Armah', 'Armah Auto Care', 'nii@armah-auto.example', '+233 27 000 0103', 'Website contact form: Can your students service fleet vehicles?']].forEach(([n, c, e, ph, src], i) => {
       ins('crm_leads', 'INSERT INTO crm_leads (name, company, email, phone, source, status) VALUES (?, ?, ?, ?, ?, ?)', n, c, e, ph, src, i === 2 ? 'Contacted' : 'New');
     });
-    [['Esi Boateng', 'Cannot see my Semester 1 results', 'Results', 'Open', 'High'],
-     ['Parent of Grace Nyarko', 'Please update the phone number on file', 'Records', 'Open', 'Medium'],
+    [['Esi Boateng', 'The Hire an artisan page did not send my request', 'Website', 'Open', 'High'],
+     ['Parent of Grace Nyarko', 'Please update my phone number', 'Account', 'Open', 'Medium'],
      ['Daniel Ofori', 'Forgot my portal password', 'Account', 'Resolved', 'Low']].forEach(([n, i2, c, st, pr]) => {
       ins('tickets', 'INSERT INTO tickets (name, issue, category, status, priority) VALUES (?, ?, ?, ?, ?)', n, i2, c, st, pr);
     });
-
-    // ---- link the demo parent to the demo student so the parent portal is not empty
-    const parentAcc = db.prepare("SELECT person_id FROM accounts WHERE email = 'parent@tti.edu.gh'").get();
-    const studentAcc = db.prepare("SELECT person_id FROM accounts WHERE email = 'student@tti.edu.gh'").get();
-    if (parentAcc && studentAcc) ins('person_relationships', "INSERT OR IGNORE INTO person_relationships (person_id, related_person_id, relationship_type) VALUES (?, ?, 'guardian')", parentAcc.person_id, studentAcc.person_id);
 
     db.exec('COMMIT');
   } catch (e) {
