@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Hammer, Cpu, Cog, Scissors, HardDrive, FolderOpen, RefreshCw, ArrowRight } from 'lucide-react';
 import { api } from '../services/api';
+import Photo from '../components/common/Photo';
 
 export default function Projects() {
   const [projects, setProjects] = useState([]);
@@ -47,9 +48,9 @@ export default function Projects() {
 
   return (
     <div className="min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-300">
-      <section className="bg-slate-900 text-white py-16 sm:py-20 text-center relative overflow-hidden">
+      <section className="relative isolate overflow-hidden bg-slate-900 text-white py-16 sm:py-20 text-center"><Photo slot="welding" eager className="absolute inset-0 size-full opacity-45" /><div aria-hidden className="absolute inset-0 z-10 bg-slate-950/80" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(14,131,230,0.2),transparent_50%)]" />
-        <div className="max-w-4xl mx-auto px-4 relative z-10 space-y-4"><h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">Student & Graduate Projects</h1><p className="text-slate-300 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">Explore projects recorded in portfolio profiles. Only records stored in the portal appear here; TTI should verify project ownership and outcomes before using them as official case studies.</p></div>
+        <div className="max-w-4xl mx-auto px-4 relative z-20 space-y-4"><h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">Student & Graduate Projects</h1><p className="text-slate-300 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">Explore projects recorded in portfolio profiles. Only records stored in the portal appear here; TTI should verify project ownership and outcomes before using them as official case studies.</p></div>
       </section>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-4"><div className="relative w-full lg:max-w-md"><Search className="absolute left-4 top-3.5 h-5 w-5 text-slate-400"/><input type="search" aria-label="Search projects" placeholder="Search project records…" value={search} onChange={e=>setSearch(e.target.value)} className="w-full pl-12 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-700/50 shadow-sm"/></div><div className="flex flex-wrap items-center justify-center gap-2">{categories.map(cat=><button key={cat} onClick={()=>setSelectedCat(cat)} className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${selectedCat===cat?'bg-primary-700 text-white shadow-md':'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50'}`}>{cat}</button>)}</div></div>

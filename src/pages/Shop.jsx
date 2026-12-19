@@ -4,6 +4,7 @@ import { Search, MessageCircle, Phone, ShoppingBag } from 'lucide-react';
 import { api } from '../services/api';
 import { input } from '../components/ui';
 import { getProductPhoto } from '../config/images';
+import Photo from '../components/common/Photo';
 
 // Ghana numbers: 024… becomes 23324… for WhatsApp.
 const digits = (n = '') => { const d = String(n).replace(/\\D/g, ''); return d.startsWith('0') ? `233${d.slice(1)}` : d; };
@@ -16,9 +17,9 @@ export default function Shop() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
-      <section className="bg-primary-950 text-white pt-20 pb-16 sm:pt-28 sm:pb-20 relative overflow-hidden">
+      <section className="relative isolate overflow-hidden bg-primary-950 text-white pt-20 pb-16 sm:pt-28 sm:pb-20"><Photo slot="shop" eager className="absolute inset-0 size-full opacity-55" /><div aria-hidden className="absolute inset-0 z-10 bg-gradient-to-r from-primary-950/95 via-primary-950/75 to-primary-950/35" />
         <div aria-hidden className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-accent-500/20 blur-3xl" />
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 relative">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 relative z-20">
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight">Made at Tema Tech</h1>
           <p className="mt-4 text-lg text-white/75 max-w-2xl">Furniture, clothes, metalwork and more, made and sold by our students and graduates. Message the maker to buy.</p>
         </div>
@@ -46,7 +47,7 @@ export default function Shop() {
               return (
                 <article key={p.id} className={`flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm ${p.status === 'sold' ? 'opacity-75' : ''}`}>
                   <div className="relative aspect-[4/3] bg-slate-100">
-                    <img src={image} alt={p.title || fallback.alt} title={!p.image ? `Photo: ${fallback.credit}` : p.title} loading="lazy" decoding="async" onError={(e) => { if (e.currentTarget.src !== fallback.src) e.currentTarget.src = fallback.src; }} className="h-full w-full object-cover" />
+                    <img src={image} alt={p.title || fallback.alt} title={!p.image ? `Photo: ${fallback.credit}` : p.title} loading="lazy" decoding="async" onError={(e) => { if (!e.currentTarget.dataset.fallback) { e.currentTarget.dataset.fallback = "1"; e.currentTarget.src = fallback.src; } else { e.currentTarget.style.visibility = "hidden"; } }} className="h-full w-full object-cover" />
                     {p.status === 'sold' && <span className="absolute left-3 top-3 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Sold</span>}
                   </div>
                   <div className="flex flex-1 flex-col p-5">

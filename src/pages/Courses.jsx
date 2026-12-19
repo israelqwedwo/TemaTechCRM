@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, BookOpen, GraduationCap, ArrowRight, RefreshCw } from 'lucide-react';
 import { api } from '../services/api';
-import { getProgramPhoto } from '../config/images';
+import { getProgramPhoto, PHOTOS } from '../config/images';
+import Photo from '../components/common/Photo';
 
 export default function Courses() {
   const [programs, setPrograms] = useState([]);
@@ -39,9 +40,9 @@ export default function Courses() {
 
   return (
     <div className="min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-300">
-      <section className="bg-primary-950 text-white pt-32 pb-16 sm:pt-40 sm:pb-20 relative overflow-hidden">
+      <section className="relative isolate overflow-hidden bg-primary-950 text-white pt-32 pb-16 sm:pt-40 sm:pb-20"><Photo slot="campus" eager className="absolute inset-0 size-full opacity-45" /><div aria-hidden className="absolute inset-0 z-10 bg-gradient-to-r from-primary-950/95 via-primary-950/75 to-primary-950/40" />
         <div aria-hidden className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-accent-500/20 blur-3xl" />
-        <div className="max-w-5xl mx-auto px-4 relative z-10 space-y-4">
+        <div className="max-w-5xl mx-auto px-4 relative z-20 space-y-4">
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight">Programmes</h1>
           <p className="text-white/75 max-w-2xl text-lg leading-relaxed">Every technical and vocational programme at Tema Technical Institute. Ask the school office about entry requirements, duration and fees for the one you like.</p>
         </div>
@@ -65,7 +66,7 @@ export default function Courses() {
                 return (
                   <article key={program.id} className="group overflow-hidden bg-white border border-slate-200/70 rounded-3xl shadow-sm flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:border-primary-200">
                     <div className="relative h-48 overflow-hidden bg-primary-950">
-                      <img src={image.src} alt={image.alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                      <img src={image.src} alt={image.alt} loading="lazy" decoding="async" onError={(e) => { if (!e.currentTarget.dataset.fallback) { e.currentTarget.dataset.fallback = "1"; e.currentTarget.src = PHOTOS.student.src; } else { e.currentTarget.style.visibility = "hidden"; } }} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-primary-950/65 via-transparent to-transparent" />
                       {program.category && <span className="absolute bottom-4 left-5 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-primary-900">{program.category}</span>}
                     </div>

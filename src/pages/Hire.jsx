@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Phone, Hammer, BadgeCheck, ShieldCheck } from 'lucide-react';
 import { api } from '../services/api';
+import Photo from '../components/common/Photo';
 import { useAuth } from '../context/AuthContext';
 import useSiteSettings from '../hooks/useSiteSettings';
 import { Field, input, btnPrimary } from '../components/ui';

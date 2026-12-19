@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FileText, Search } from 'lucide-react';
 import { api } from '../services/api';
 import { getArticlePhoto } from '../config/images';
+import Photo from '../components/common/Photo';
 
 export default function Blog() {
   const [posts, setPosts] = useState([]);
@@ -22,10 +23,10 @@ export default function Blog() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="min-h-screen bg-slate-50"><section className="relative isolate overflow-hidden bg-primary-950 text-white py-16 sm:py-24"><Photo slot="story" eager className="absolute inset-0 size-full opacity-55" /><div aria-hidden className="absolute inset-0 z-10 bg-gradient-to-r from-primary-950/95 via-primary-950/75 to-primary-950/35" /><div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><span className="text-xs uppercase tracking-[0.2em] font-bold text-accent-300">From the TTI community</span><h1 className="mt-3 text-4xl sm:text-6xl font-extrabold tracking-tight">News, stories &amp; events</h1><p className="mt-4 max-w-2xl text-lg text-white/85">The people, achievements and moments shaping technical education in Ghana.</p></div></section><div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="mb-10 space-y-2">
         <span className="eyebrow-premium"><FileText className="h-4 w-4" /> TTI Newsroom</span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">News &amp; Events</h1>
+        
         <p className="text-slate-500">Announcements, achievements and stories from Tema Technical Institute.</p>
       </div>
 
@@ -41,7 +42,7 @@ export default function Blog() {
             return (
               <Link key={post.id} to={`/blog/${post.slug}`} className="glass-card hover:shadow-lg transition-all group overflow-hidden p-0 flex flex-col">
                 <div className="relative overflow-hidden">
-                  <img src={post.featured_image || fallback.src} alt={post.title} title={!post.featured_image ? `Photo: ${fallback.credit}` : post.title} loading="lazy" onError={(e) => { e.currentTarget.src = fallback.src; }} className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <img src={post.featured_image || fallback.src} alt={post.title} title={!post.featured_image ? `Photo: ${fallback.credit}` : post.title} loading="lazy" onError={(e) => { if (!e.currentTarget.dataset.fallback) { e.currentTarget.dataset.fallback = "1"; e.currentTarget.src = fallback.src; } else { e.currentTarget.style.visibility = "hidden"; } }} className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" />
                   {!post.featured_image && <a href={fallback.creditUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="absolute bottom-2 right-3 rounded bg-black/60 px-2 py-1 text-[9px] text-white">Photo: {fallback.credit}</a>}
                 </div>
                 <div className="p-6 flex flex-col flex-grow justify-between">
@@ -60,6 +61,6 @@ export default function Blog() {
           })}
         </div>
       )}
-    </div>
+    </div></div>
   );
 }

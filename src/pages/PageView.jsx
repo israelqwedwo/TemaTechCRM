@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { api } from '../services/api';
 import SafeHtml from '../components/SafeHtml';
+import Photo from '../components/common/Photo';
 
 export default function PageView() {
   const { slug } = useParams();
@@ -31,12 +32,11 @@ export default function PageView() {
   );
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+    <div className="min-h-screen"><section className="relative isolate overflow-hidden bg-primary-950 py-14 text-white"><Photo slot="story" eager className="absolute inset-0 size-full opacity-45" /><div aria-hidden className="absolute inset-0 z-10 bg-primary-950/80" /><div className="relative z-20 max-w-3xl mx-auto px-4 sm:px-6"><h1 className="text-3xl sm:text-5xl font-extrabold">{page.title}</h1></div></section><div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
       <Link to="/" className="inline-flex items-center gap-2 text-sm text-primary-700 font-semibold mb-8 hover:underline">
         <ArrowLeft className="h-4 w-4" /> Home
       </Link>
-      <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">{page.title}</h1>
       <SafeHtml className="prose prose-slate dark:prose-invert mt-8 max-w-none" html={page.content} />
-    </div>
+    </div></div>
   );
 }
