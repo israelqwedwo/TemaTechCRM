@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell } from 'lucide-react';
 import { api } from '../services/api';
 
-const ICON = { results: '📊', attendance: '📅', notice: '📣', admission: '🎓', review: '📝', info: '🔔' };
+const ICON = { notice: '📣', admission: '🎓', review: '📝', request: '🛠️', info: '🔔' };
 const ago = (iso) => {
   const s = (Date.now() - new Date(String(iso).replace(' ', 'T') + 'Z').getTime()) / 1000;
   if (s < 90) return 'just now'; if (s < 3600) return `${Math.round(s / 60)} min ago`; if (s < 86400) return `${Math.round(s / 3600)} h ago`; return `${Math.round(s / 86400)} d ago`;

@@ -2,6 +2,9 @@ import { Router } from 'express';
 import db from '../db.js';
 import { authenticate, can, PERMISSIONS } from '../middleware/auth.js';
 import { audit } from '../audit.js';
+import { cleanText } from '../sanitize.js';
+import { notify } from '../campus.js';
+import { publicFormRateLimit } from '../middleware/security.js';
 
 const router = Router();
 
@@ -75,26 +78,102 @@ router.post('/requests', authenticate, (req, res) => {
   }
 
   const result = db.prepare(`
-    INSERT INTO service_requests (customer_account_id, service_id, requested_date, location, description, attachment_file_id)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `).run(req.user.id, serviceId, requestedDate, location, description, attachmentFileId);
+    INSERT INTO service_requests (customer_account_id, service_id, requested_date, location, description, attachment_file_id, contact_name, contact_phone, contact_email)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(req.user.id, serviceId, requestedDate, location, description, attachmentFileId, cleanText(req.body?.name, 100) || req.user.name, cleanText(req.body?.phone, 40) || null, req.user.email);
   const request = getRequest(result.lastInsertRowid);
   audit({ actorAccountId: req.user.id, action: 'service_request.created', entityType: 'service_request', entityId: request.id, newValues: { serviceId, requestedDate, location, status: request.status }, req });
   res.status(201).json({ request });
 });
 
-router.get('/requests', authenticate, can(PERMISSIONS.SERVICES_READ), (req, res) => {
-  const requests = db.prepare(`
-    SELECT r.*, s.name AS service_name, s.code AS service_code,
-           q.id AS quote_id, q.amount AS quote_amount, q.status AS quote_status,
-           c.id AS contract_id, c.status AS contract_status
-    FROM service_requests r
-    JOIN service_catalog s ON s.id = r.service_id
-    LEFT JOIN service_quotes q ON q.request_id = r.id AND q.id = (SELECT MAX(id) FROM service_quotes q2 WHERE q2.request_id = r.id)
-    LEFT JOIN service_contracts c ON c.request_id = r.id
-    ORDER BY r.created_at DESC, r.id DESC
-  `).all();
-  res.json({ requests });
+const BOARD_SQL = `
+  SELECT r.id, r.status, r.description, r.location, r.requested_date, r.created_at, r.staff_note, r.customer_account_id,
+         s.name AS service_name, s.code AS service_code,
+         COALESCE(r.contact_name, p.display_name) AS contact_name,
+         COALESCE(r.contact_phone, '') AS contact_phone,
+         COALESCE(r.contact_email, a.email) AS contact_email,
+         q.id AS quote_id, q.amount AS quote_amount, q.status AS quote_status, q.notes AS quote_notes,
+         c.id AS contract_id, c.status AS contract_status, c.assigned_team, c.scheduled_date,
+         (SELECT note FROM service_updates u WHERE u.contract_id = c.id ORDER BY u.id DESC LIMIT 1) AS last_update,
+         (SELECT progress_percent FROM service_updates u WHERE u.contract_id = c.id ORDER BY u.id DESC LIMIT 1) AS progress,
+         (SELECT outcome FROM service_inspections i WHERE i.contract_id = c.id) AS inspection_outcome
+  FROM service_requests r
+  JOIN service_catalog s ON s.id = r.service_id
+  LEFT JOIN accounts a ON a.id = r.customer_account_id
+  LEFT JOIN people p ON p.id = a.person_id
+  LEFT JOIN service_quotes q ON q.request_id = r.id AND q.id = (SELECT MAX(id) FROM service_quotes q2 WHERE q2.request_id = r.id)
+  LEFT JOIN service_contracts c ON c.request_id = r.id`;
+
+router.get('/requests', authenticate, can(PERMISSIONS.SERVICES_READ), (_req, res) => {
+  res.json({ requests: db.prepare(`${BOARD_SQL} ORDER BY r.created_at DESC, r.id DESC LIMIT 500`).all() });
+});
+
+// Who can be sent to a job: students and graduates (with their trade) and instructors who supervise.
+router.get('/artisans', authenticate, can(PERMISSIONS.SERVICES_MANAGE), (_req, res) => {
+  const artisans = db.prepare(`
+    SELECT sp.id AS student_profile_id, p.display_name AS name, sp.student_number, pf.trade
+    FROM student_profiles sp JOIN people p ON p.id = sp.person_id
+    LEFT JOIN accounts a ON a.person_id = p.id LEFT JOIN portfolios pf ON pf.user_id = a.id
+    WHERE sp.status != 'withdrawn' ORDER BY p.display_name LIMIT 500`).all();
+  const supervisors = db.prepare(`
+    SELECT a.id AS account_id, p.display_name AS name FROM accounts a JOIN people p ON p.id = a.person_id
+    JOIN account_roles ar ON ar.account_id = a.id JOIN roles r ON r.id = ar.role_id
+    WHERE r.code IN ('Instructor','Teacher') AND a.status = 'active' ORDER BY p.display_name`).all();
+  res.json({ artisans, supervisors });
+});
+
+// Anyone can ask for an artisan, no account needed. Staff are told straight away.
+function createRequest({ serviceId, description, location, requestedDate, name, phone, email, accountId }, req) {
+  const info = db.prepare(`INSERT INTO service_requests (customer_account_id, service_id, requested_date, location, description, contact_name, contact_phone, contact_email)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(accountId, serviceId, requestedDate, location, description, name, phone, email);
+  const id = Number(info.lastInsertRowid);
+  audit({ actorAccountId: accountId, action: 'service_request.created', entityType: 'service_request', entityId: id, newValues: { serviceId, via: accountId ? 'account' : 'web form' }, req });
+  const staff = db.prepare(`SELECT DISTINCT a.id FROM accounts a JOIN account_roles ar ON ar.account_id = a.id JOIN roles r ON r.id = ar.role_id
+    WHERE a.status = 'active' AND r.code IN ('super_admin','Principal','Staff')`).all().map((x) => x.id);
+  const svc = db.prepare('SELECT name FROM service_catalog WHERE id = ?').get(serviceId);
+  notify(staff, { kind: 'request', title: `New request: ${svc?.name || 'artisan'}`, body: `${name || 'A client'}${location ? ` · ${location}` : ''}. Call ${phone || 'them'} to agree the job.`, link: '/dashboard?tab=hire', email: false });
+  return id;
+}
+function readEnquiry(b = {}) {
+  const serviceId = Number(b.service_id);
+  const description = cleanText(b.description, 2000), location = cleanText(b.location, 200) || null;
+  const name = cleanText(b.name, 100), phone = cleanText(b.phone, 40), email = cleanText(b.email, 120) || null;
+  const requestedDate = /^\d{4}-\d{2}-\d{2}$/.test(String(b.requested_date || '')) ? b.requested_date : null;
+  if (!Number.isInteger(serviceId) || !db.prepare("SELECT 1 FROM service_catalog WHERE id = ? AND status = 'active'").get(serviceId)) return { error: 'Choose the kind of artisan you need' };
+  if (description.length < 10) return { error: 'Tell us a little about the work, at least one sentence' };
+  if (!name) return { error: 'Add your name' };
+  if (!/[0-9]{9,}/.test(phone.replace(/[\s+()-]/g, ''))) return { error: 'Add a phone number we can call (with WhatsApp if possible)' };
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: 'That email address does not look right' };
+  return { serviceId, description, location, requestedDate, name, phone, email };
+}
+router.post('/enquiry', publicFormRateLimit, (req, res) => {
+  if (req.body?.website) return res.status(201).json({ reference: 'TTI-0' }); // honeypot: bots fill this in
+  const d = readEnquiry(req.body); if (d.error) return res.status(400).json({ error: d.error });
+  const id = createRequest({ ...d, accountId: null }, req);
+  res.status(201).json({ reference: `TTI-${id}` });
+});
+
+router.post('/requests/:id/note', authenticate, can(PERMISSIONS.SERVICES_MANAGE), (req, res) => {
+  const note = cleanText(req.body?.note, 1000);
+  const r = db.prepare('SELECT id FROM service_requests WHERE id = ?').get(req.params.id);
+  if (!r) return res.status(404).json({ error: 'Request not found' });
+  db.prepare("UPDATE service_requests SET staff_note = ?, updated_at = datetime('now') WHERE id = ?").run(note || null, r.id);
+  res.json({ success: true });
+});
+
+router.post('/requests/:id/cancel', authenticate, (req, res) => {
+  const r = getRequest(req.params.id);
+  if (!r) return res.status(404).json({ error: 'Request not found' });
+  const isOwner = r.customer_account_id && r.customer_account_id === req.user.id;
+  const manager = db.prepare(`SELECT 1 FROM account_roles ar JOIN roles ro ON ro.id = ar.role_id JOIN role_permissions rp ON rp.role_id = ro.id JOIN permissions pe ON pe.id = rp.permission_id WHERE ar.account_id = ? AND pe.code = 'services.manage'`).get(req.user.id);
+  if (!isOwner && !manager) return res.status(403).json({ error: 'Access denied' });
+  if (!REQUEST_TRANSITIONS[r.status]?.has('cancelled')) return res.status(409).json({ error: 'This request can no longer be cancelled' });
+  const c = db.prepare('SELECT status FROM service_contracts WHERE request_id = ?').get(r.id);
+  if (c && !['awaiting_payment', 'cancelled'].includes(c.status)) return res.status(409).json({ error: 'Work has already started or been paid for. Talk to the school office.' });
+  db.prepare("UPDATE service_requests SET status = 'cancelled', updated_at = datetime('now') WHERE id = ?").run(r.id);
+  db.prepare("UPDATE service_contracts SET status = 'cancelled', updated_at = datetime('now') WHERE request_id = ? AND status = 'awaiting_payment'").run(r.id);
+  audit({ actorAccountId: req.user.id, action: 'service_request.cancelled', entityType: 'service_request', entityId: r.id, req });
+  res.json({ success: true });
 });
 
 router.get('/requests/:id', authenticate, (req, res) => {
@@ -136,7 +215,10 @@ router.post('/quotes/:id/decision', authenticate, (req, res) => {
   if (!['approve', 'reject'].includes(decision)) return res.status(400).json({ error: 'Decision must be approve or reject' });
   const quote = db.prepare(`SELECT q.*, r.customer_account_id, r.status AS request_status FROM service_quotes q JOIN service_requests r ON r.id = q.request_id WHERE q.id = ?`).get(req.params.id);
   if (!quote) return res.status(404).json({ error: 'Quote not found' });
-  if (quote.customer_account_id !== req.user.id) return res.status(403).json({ error: 'Only the requesting customer can decide on this quote' });
+  const isOwner = quote.customer_account_id && quote.customer_account_id === req.user.id;
+  const manager = !isOwner && db.prepare(`SELECT 1 FROM account_roles ar JOIN roles ro ON ro.id = ar.role_id JOIN role_permissions rp ON rp.role_id = ro.id JOIN permissions pe ON pe.id = rp.permission_id WHERE ar.account_id = ? AND pe.code = 'services.manage'`).get(req.user.id);
+  if (!isOwner && !manager) return res.status(403).json({ error: 'Only the client or the school office can decide on this quote' });
+  if (manager && !req.body?.on_behalf) return res.status(400).json({ error: 'Confirm that the client gave you their answer' });
   if (quote.status !== 'sent') return res.status(409).json({ error: `Quote is already ${quote.status}` });
   if (quote.validity_until && new Date(quote.validity_until).getTime() < Date.now()) return res.status(409).json({ error: 'Quote has expired' });
 

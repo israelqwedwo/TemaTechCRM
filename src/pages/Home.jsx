@@ -139,7 +139,7 @@ export default function Home() {
             <div className="mt-10 grid gap-5 md:grid-cols-3">
               {[
                 [GraduationCap, 'I want to study here', 'See what you need, apply online and track your application.', '/admissions', 'Start an application'],
-                [LogIn, 'I’m already a member', 'Students, teachers, parents and staff sign in to their own portal.', '/login', 'Sign in'],
+                [LogIn, 'I’m already a member', 'Students, graduates, employers and staff sign in to their own portal.', '/login', 'Sign in'],
                 [Briefcase, 'I’m hiring', 'Browse verified graduate portfolios and post jobs for free.', '/employer', 'Find graduates'],
               ].map(([I, t, d, to, cta], i) => (
                 <Link key={t} to={to} className="reveal group rounded-3xl bg-white p-7 border border-slate-200 hover:border-primary-300 hover:shadow-xl hover:-translate-y-1 transition-all" style={{ transitionDelay: `${i * 90}ms` }}>
@@ -174,6 +174,23 @@ export default function Home() {
             </div>
           </section>
         )}
+
+        {/* Hire + shop */}
+        <section className="bg-white">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 grid gap-6 md:grid-cols-2">
+            <Link to="/hire" className="reveal group rounded-[2rem] bg-primary-950 p-8 sm:p-10 text-white transition-transform hover:-translate-y-1">
+              <Wrench className="h-8 w-8 text-accent-300" />
+              <h2 className="mt-4 text-3xl font-extrabold leading-tight">Need an artisan for a job?</h2>
+              <p className="mt-3 text-white/75">Welders, electricians, carpenters, plumbers and tailors trained here. Tell us the job and we call you with a price.</p>
+              <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent-500 px-6 py-3 text-sm font-bold">Hire an artisan</span>
+            </Link>
+            <Link to="/shop" className="reveal group rounded-[2rem] bg-accent-300/40 p-8 sm:p-10 text-primary-950 transition-transform hover:-translate-y-1">
+              <h2 className="text-3xl font-extrabold leading-tight">Buy things made by our students</h2>
+              <p className="mt-3 text-primary-950/75">Furniture, clothes, metalwork and more. Message the maker directly to order.</p>
+              <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary-950 px-6 py-3 text-sm font-bold text-white">Visit the shop</span>
+            </Link>
+          </div>
+        </section>
 
         {/* Closing call */}
         <section className="bg-primary-950 text-white">

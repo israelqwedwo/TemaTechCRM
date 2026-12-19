@@ -9,7 +9,7 @@ import { ROLES } from '../../services/api';
 // Which console tabs each leadership role gets. Used by the sidebar and the panel renderer.
 export function consoleTabsFor(role) {
   if ([ROLES.SUPER_ADMIN, ROLES.PRINCIPAL].includes(role)) {
-    return [['users', 'People & Access'], ['content', 'Website Pages'], ['moderation', 'Review Posts'], ['settings', 'Site Studio'], ['messages', 'Messages & Backups'], ['audit', 'Audit Log']];
+    return [['users', 'People & Access'], ['content', 'Website Pages'], ['moderation', 'Review Posts'], ['settings', 'Site Studio'], ['messages', 'Messages & Backups'], ['audit', 'Activity log']];
   }
   if (role === ROLES.REGISTRAR) return [['users', 'People & Access'], ['moderation', 'Blog Access'], ['messages', 'Messages']];
   return [];

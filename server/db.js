@@ -1078,4 +1078,10 @@ function runPitchReadinessMigrations() {
   db.prepare("DELETE FROM account_sessions WHERE expires_at < datetime('now', '-1 day')").run();
 }
 
+// node:sqlite has no transaction() helper, so provide the same shape: db.transaction(fn)() runs fn atomically.
+db.transaction = (fn) => (...args) => {
+  db.exec('BEGIN');
+  try { const out = fn(...args); db.exec('COMMIT'); return out; } catch (e) { try { db.exec('ROLLBACK'); } catch {} throw e; }
+};
+
 export default db;

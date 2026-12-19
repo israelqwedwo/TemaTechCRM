@@ -112,7 +112,7 @@ export default function UsersTab({ me }) {
       )}
 
       <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800 text-xs font-bold">
-        {[['all', 'Accounts'], ['parents', `Parent links (${links.length})`], ...(canTrash ? [['trash', `Trash (${trash.length})`]] : [])].map(([k, l]) => (
+        {[['all', 'Accounts'], ...(canTrash ? [['trash', `Trash (${trash.length})`]] : [])].map(([k, l]) => (
           <button key={k} onClick={() => setView(k)} className={`px-3 py-2 -mb-px border-b-2 ${view === k ? 'border-primary-600 text-primary-700 dark:text-primary-400' : 'border-transparent text-slate-400'}`}>{l}</button>
         ))}
       </div>
@@ -158,22 +158,7 @@ export default function UsersTab({ me }) {
         </div>
       )}
 
-      {view === 'parents' && (
-        <div className={`${card} space-y-4`}>
-          <p className="text-xs text-slate-500">Parents only ever see the report cards of students linked to them here. Create the Parent account first, then link it to the student.</p>
-          <div className="grid md:grid-cols-3 gap-3 items-end">
-            <Field label="Parent / guardian"><select className={input} value={linkForm.parent} onChange={(e) => setLinkForm({ ...linkForm, parent: e.target.value })}><option value="">Choose…</option>{parents.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.email})</option>)}</select></Field>
-            <Field label="Student"><select className={input} value={linkForm.student} onChange={(e) => setLinkForm({ ...linkForm, student: e.target.value })}><option value="">Choose…</option>{students.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.email})</option>)}</select></Field>
-            <button className={btnPrimary} disabled={!linkForm.parent || !linkForm.student} onClick={async () => { const ok = await act(() => api.users.addRelationship(Number(linkForm.parent), Number(linkForm.student)), 'Linked'); if (ok) setLinkForm({ parent: '', student: '' }); }}><Link2 className="h-4 w-4" /> Link</button>
-          </div>
-          {links.length === 0 ? <Empty>No parent links yet.</Empty> : links.map((l) => (
-            <div key={l.id} className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-3 text-sm">
-              <span><b>{l.parent_name}</b> <span className="text-slate-400">→</span> {l.student_name}</span>
-              <button className={btnDanger} onClick={() => window.confirm('Remove this link? The parent will lose access to this student\'s report cards.') && act(() => api.users.removeRelationship(l.id), 'Link removed')}>Remove</button>
-            </div>
-          ))}
-        </div>
-      )}
+      
 
       {view === 'trash' && canTrash && (
         <div className={card}>

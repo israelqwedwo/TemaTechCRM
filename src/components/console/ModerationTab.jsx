@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { api } from '../../services/api';
 import SafeHtml from '../SafeHtml';
-import { Badge, Empty, btnDanger, btnGhost, btnPrimary, card, useToast } from '../ui';
+import { Badge, Empty, Section, btnDanger, btnGhost, btnPrimary, useToast } from '../ui';
 
 // Moderation has three queues: articles waiting for review, comments waiting for approval and
 // students asking for permission to blog. Students/teachers with blog access are reviewed, not trusted blindly.
@@ -33,17 +33,13 @@ export default function ModerationTab({ canModerateComments = true }) {
   if (loading) return <Empty>Loading…</Empty>;
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white">Moderation</h2>
-        <p className="text-xs text-slate-500">Students and teachers with blog access can write, but their articles only go live after review here. Comments are also held until approved.</p>
-      </div>
+      <p className="text-[15px] text-slate-600 max-w-3xl">Students and teachers with blog access can write, but their articles only go live after review here. Comments are also held until approved.</p>
 
-      <section className={`${card} space-y-3`}>
-        <h3 className="font-bold text-sm">Blog access requests <Badge tone={pendingRequests.length ? 'amber' : 'slate'}>{pendingRequests.length}</Badge></h3>
-        {pendingRequests.length === 0 ? <Empty>No students are waiting for blog access.</Empty> : pendingRequests.map((r) => (
-          <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800 pt-3 text-sm">
-            <div><p className="font-bold">{r.name} <span className="text-xs font-normal text-slate-500">· {r.email}</span></p><p className="text-xs text-slate-500 max-w-xl">“{r.reason || 'No reason given'}”</p></div>
-            <div className="space-x-2">
+      <Section title="Blog access requests" hint="Students asking for permission to write on the school blog." action={<Badge tone={pendingRequests.length ? 'amber' : 'slate'}>{pendingRequests.length} waiting</Badge>}>
+        {pendingRequests.length === 0 ? <Empty title="All caught up">No students are waiting for blog access.</Empty> : pendingRequests.map((r) => (
+          <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-sm">
+            <div><p className="font-bold">{r.name} <span className="text-sm font-normal text-slate-500">· {r.email}</span></p><p className="text-sm text-slate-500 max-w-xl">“{r.reason || 'No reason given'}”</p></div>
+            <div className="flex gap-2">
               <button className={btnPrimary} onClick={() => act(() => api.posts.decideAccess(r.id, 'approved'), 'Blog access granted')}><Check className="h-4 w-4" /> Approve</button>
               <button className={btnDanger} onClick={() => { const note = window.prompt('Reason (shown to the student):') ; if (note !== null) act(() => api.posts.decideAccess(r.id, 'rejected', note), 'Request declined'); }}><X className="h-4 w-4" /> Decline</button>
             </div>
@@ -55,16 +51,15 @@ export default function ModerationTab({ canModerateComments = true }) {
               <div key={r.id} className="flex items-center justify-between"><span>{r.name} · {r.email}</span><button className={btnGhost} onClick={() => window.confirm(`Remove blog access for ${r.name}?`) && act(() => api.posts.revokeAccess(r.account_id), 'Blog access removed')}>Revoke</button></div>
             ))}</div></details>
         )}
-      </section>
+      </Section>
 
       {canModerateComments && <>
-        <section className={`${card} space-y-3`}>
-          <h3 className="font-bold text-sm">Articles awaiting review <Badge tone={posts.length ? 'amber' : 'slate'}>{posts.length}</Badge></h3>
-          {posts.length === 0 ? <Empty>Nothing to review.</Empty> : posts.map((p) => (
-            <div key={p.id} className="border-t border-slate-100 dark:border-slate-800 pt-3 space-y-2">
+        <Section title="Articles to review" hint="Read the preview, then publish it or send it back to the writer." action={<Badge tone={posts.length ? 'amber' : 'slate'}>{posts.length} waiting</Badge>}>
+          {posts.length === 0 ? <Empty title="All caught up">No articles are waiting for review.</Empty> : posts.map((p) => (
+            <div key={p.id} className="border-t border-slate-100 pt-3 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div><p className="font-bold text-sm">{p.title}</p><p className="text-xs text-slate-500">by {p.author_name}</p></div>
-                <div className="space-x-2">
+                <div><p className="font-bold text-sm">{p.title}</p><p className="text-sm text-slate-500">by {p.author_name}</p></div>
+                <div className="flex gap-2">
                   <button className={btnPrimary} onClick={() => act(() => api.posts.review(p.id, 'publish'), 'Published')}><Check className="h-4 w-4" /> Publish</button>
                   <button className={btnDanger} onClick={() => act(() => api.posts.review(p.id, 'reject'), 'Sent back to draft')}><X className="h-4 w-4" /> Send back</button>
                 </div>
@@ -72,20 +67,19 @@ export default function ModerationTab({ canModerateComments = true }) {
               <details className="text-xs"><summary className="cursor-pointer text-slate-500 font-semibold">Preview</summary><SafeHtml className="mt-2 prose prose-sm dark:prose-invert max-w-none" html={p.content} /></details>
             </div>
           ))}
-        </section>
+        </Section>
 
-        <section className={`${card} space-y-3`}>
-          <h3 className="font-bold text-sm">Comments awaiting approval <Badge tone={comments.length ? 'amber' : 'slate'}>{comments.length}</Badge></h3>
-          {comments.length === 0 ? <Empty>No comments waiting.</Empty> : comments.map((c) => (
-            <div key={c.id} className="flex flex-wrap items-start justify-between gap-3 border-t border-slate-100 dark:border-slate-800 pt-3 text-sm">
+        <Section title="Comments to approve" hint="Comments stay hidden until you approve them." action={<Badge tone={comments.length ? 'amber' : 'slate'}>{comments.length} waiting</Badge>}>
+          {comments.length === 0 ? <Empty title="All caught up">No comments are waiting.</Empty> : comments.map((c) => (
+            <div key={c.id} className="flex flex-wrap items-start justify-between gap-3 border-t border-slate-100 pt-3 text-sm">
               <div className="max-w-2xl"><p className="text-xs text-slate-500">{c.user_name} on <b>{c.post_title}</b></p><p className="mt-1">{c.content}</p></div>
-              <div className="space-x-2">
+              <div className="flex gap-2">
                 <button className={btnPrimary} onClick={() => act(() => api.comments.updateStatus(c.id, 'approved'), 'Comment approved')}>Approve</button>
                 <button className={btnDanger} onClick={() => act(() => api.comments.updateStatus(c.id, 'rejected'), 'Comment rejected')}>Reject</button>
               </div>
             </div>
           ))}
-        </section>
+        </Section>
       </>}
     </div>
   );

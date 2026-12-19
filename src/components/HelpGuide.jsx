@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
 import { HelpCircle, X } from 'lucide-react';
 
+const WRITE = ['Open “Write articles” to ask for permission to post on the school blog. The school checks each article before it goes public.'];
 const GUIDES = {
-  Teacher: ['Open “My Classes” in the menu to see the classes the school gave you.', 'Inside a class: add your tests, then type each student’s marks. Totals and grades appear by themselves.', 'Use the Attendance tab at the start of each lesson. Parents are told when a child is absent.', 'When all marks are in, press “Send marks to the registry”. Students see them after the registry publishes.'],
-  Instructor: ['Open “My Classes” in the menu to see the classes the school gave you.', 'Inside a class: add your tests, then type each student’s marks.', 'Use the Attendance tab at the start of each lesson.', 'When all marks are in, press “Send marks to the registry”.'],
-  Student: ['“My Results” shows your marks once the school publishes them.', '“My Subjects” lists what you study this semester.', 'Your timetable and school notices are on Home. The bell shows new messages.', 'Change your sticker or password in My Profile.'],
-  Parent: ['Your child’s report card is under “Report Cards”.', 'Attendance and the timetable are on the first tab. You get a notification if your child is marked absent.', 'Use the bell to see every new message from the school.'],
-  Registrar: ['Open “Academic Office” → “Set up the school” and follow the steps from top to bottom.', '“Check & publish marks” shows classes waiting for you. Open one, check it, then approve and publish.', 'Add many students at once in Students → “Add many students from a spreadsheet”.', 'Use “Messages & Backups” to post a notice to the whole school.'],
-  Principal: ['Overview shows applications and accounts at a glance.', 'Admissions: open an application, then approve, schedule an interview or reject with a reason.', 'Academic Office is where marks are checked and published.', 'Site Studio changes the website text, logo and pictures without any coding.'],
-  super_admin: ['Site Studio changes the website text, logo, pictures and contact details.', 'Messages & Backups lets you download a backup and create password links.', 'Academic Office sets up programmes, semesters and classes.', '“Load / clear sample content” (Site Studio) removes the demonstration data before launch.'],
-  Staff: ['Enquiries lists people who contacted the school. Change the status as you follow up.', 'Help Requests are problems reported by users. Click a status to mark it done.'],
-  Employer: ['Search Graduates shows student portfolios you can contact.', 'Manage Job Postings lets you publish a job and see who applied.'],
-  Graduate: ['Find Jobs lists jobs posted by employers. Apply with one click.', 'My Portfolio is what employers see. Add your skills and projects.'],
+  Teacher: ['“Artisan jobs” shows jobs clients have asked the school for. Supervise your students and inspect finished work.', ...WRITE],
+  Instructor: ['“Artisan jobs” shows jobs clients have asked the school for. Supervise your students and inspect finished work.', ...WRITE],
+  Student: ['“My portfolio” is your public page. Add your trade and pictures of your work.', '“My shop” lets you sell things you have made. Staff check each product, then buyers contact you directly.', '“Find jobs” lists jobs from employers.', ...WRITE],
+  Registrar: ['Home lists what needs you: applications, sign-ups and shop products.', 'Admissions: open an application, then schedule an interview, approve or decline with a reason.', 'People and access creates accounts and approves sign-ups.'],
+  Principal: ['Home lists what needs you today.', 'Artisan requests: call the client, send a price, then follow the job to the finish.', 'Site studio and Website pages change what visitors see. Programmes edits the course list.', 'Shop products: approve what students want to sell.'],
+  super_admin: ['Home lists what needs you today.', 'Artisan requests: call the client, send a price, then follow the job to the finish.', 'Site studio and Website pages change what visitors see. Programmes edits the course list.', 'Messages and backups downloads a backup and creates password links.'],
+  Staff: ['Artisan requests: call the client, send a price, record payment, send artisans, then inspect the work.', 'Messages are people who used the contact form. Change the status as you follow up.', 'Help requests: mark each one solved when done.'],
+  Employer: ['Find graduates shows portfolios you can contact.', 'My job posts lets you publish a job and see who applied.'],
+  Graduate: ['“My portfolio” is what employers and visitors see. Add your skills and pictures of your work.', '“My shop” lets you sell what you make.', '“Find jobs” lists jobs posted by employers.', ...WRITE],
+  PastStudent: ['“My portfolio” is what employers and visitors see. Add your skills and pictures of your work.', '“My shop” lets you sell what you make.', '“Find jobs” lists jobs posted by employers.', ...WRITE],
 };
 const FALLBACK = ['Use the menu on the left to move around.', 'The bell shows new messages. “My Profile” changes your photo and password.'];
 

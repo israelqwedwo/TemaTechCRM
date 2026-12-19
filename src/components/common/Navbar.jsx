@@ -29,11 +29,13 @@ export default function Navbar() {
   const navLinks = [
     { name: 'Programmes', path: '/courses' },
     { name: 'Admissions', path: '/admissions' },
-    { name: 'Our story', path: '/about' },
-    { name: 'News', path: '/blog' },
+    { name: 'Shop', path: '/shop' },
+    { name: 'Hire an artisan', path: '/hire' },
     { name: 'Contact', path: '/contact' },
   ];
   const exploreLinks = [
+    { name: 'Our story', path: '/about' },
+    { name: 'News', path: '/blog' },
     { name: 'Student projects', path: '/projects' },
     { name: 'Graduate portfolios', path: '/portfolios' },
     { name: 'For employers', path: '/employer' },

@@ -27,7 +27,7 @@ export default function MessagesTab({ me }) {
   return (
     <div className="space-y-6">
       <section className={`${card} space-y-4`}>
-        <div><h3 className="text-lg font-bold flex items-center gap-2"><Megaphone className="h-5 w-5 text-primary-700" /> Post a notice to the whole school</h3><p className="text-sm text-slate-500">Everyone sees it on their dashboard and in their bell.</p></div>
+        <div><h3 className="text-lg font-bold flex items-center gap-2"><Megaphone className="h-5 w-5 text-primary-700" /> Post a notice for everyone</h3><p className="text-sm text-slate-500">Everyone with an account sees it on their dashboard and in their bell.</p></div>
         <form onSubmit={post} className="space-y-3">
           <input required maxLength={120} className="field" placeholder="Title, e.g. School closes early on Friday" value={notice.title} onChange={(e) => setNotice({ ...notice, title: e.target.value })} />
           <textarea required rows={3} maxLength={1200} className="field" placeholder="Your message…" value={notice.body} onChange={(e) => setNotice({ ...notice, body: e.target.value })} />

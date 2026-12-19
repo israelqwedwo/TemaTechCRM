@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, useLocation, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, Link, Navigate, useParams } from 'react-router-dom';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import ProtectedRoute from './components/common/ProtectedRoute';
@@ -13,12 +13,11 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import Courses from './pages/Courses';
 import Portfolios from './pages/Portfolios';
-import ServiceDetails from './pages/ServiceDetails';
 import Projects from './pages/Projects';
 import Admissions from './pages/Admissions';
 import Employer from './pages/Employer';
-import Journey from './pages/Journey';
-import AcademicCenter from './pages/AcademicCenter';
+import Hire from './pages/Hire';
+import Shop from './pages/Shop';
 import { ForgotPassword, ResetPassword } from './pages/ForgotPassword';
 import Profile from './pages/Profile';
 import { ThemeProvider } from './context/ThemeContext';
@@ -41,7 +40,7 @@ function AppContent() {
   const location = useLocation();
   const settings = useSiteSettings();
   const sampleOn = settings.sample_mode === '1';
-  const isDashboard = ['/dashboard', '/academic'].includes(location.pathname);
+  const isDashboard = ['/dashboard'].includes(location.pathname);
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50 text-slate-900">
@@ -62,12 +61,12 @@ function AppContent() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/courses" element={<Courses />} />
           <Route path="/portfolios" element={<Portfolios />} />
-          <Route path="/services/:id" element={<ServiceDetails />} />
+          <Route path="/hire" element={<Hire />} />
+          <Route path="/shop" element={<Shop />} />
+          <Route path="/services/:id" element={<ServiceRedirect />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/admissions" element={<Admissions />} />
           <Route path="/employer" element={<Employer />} />
-          <Route path="/journey" element={<ProtectedRoute><Journey /></ProtectedRoute>} />
-          <Route path="/academic" element={<ProtectedRoute><AcademicCenter /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
@@ -76,6 +75,8 @@ function AppContent() {
     </div>
   );
 }
+
+function ServiceRedirect() { const { id } = useParams(); return <Navigate to={`/hire${/^\d+$/.test(id) ? `?trade=${id}` : ''}`} replace />; }
 
 export default function App() {
   return (
