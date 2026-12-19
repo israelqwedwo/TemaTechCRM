@@ -1,14 +1,16 @@
 /**
- * Photo slots for the public site.
- * Put real photos in /public/photos using these file names (JPG, about 1600px wide, under 400 KB).
- * Until a file exists the slot shows the illustrated fallback, so nothing looks broken.
- * Use photos the school owns or free-licence photos (Unsplash, Pexels). Get parental consent before publishing pupils' photos.
+ * High-quality Ghanaian TVET and craft photography used across the public site.
+ * These are illustrative Ghana-based training/workshop photographs, not claimed to be TTI's own students.
  */
 export const PHOTOS = {
-  hero:     { src: '/photos/hero.jpg',     fallback: null, alt: 'Learners at work in a Tema Technical Institute workshop' },
-  welding:  { src: '/photos/welding.jpg',  fallback: '/samples/prog-welding.svg',  alt: 'A learner welding a steel frame' },
-  electrical:{ src: '/photos/electrical.jpg', fallback: '/samples/prog-electronics.svg', alt: 'Learners wiring a distribution board' },
-  fashion:  { src: '/photos/fashion.jpg',  fallback: '/samples/prog-fashion.svg',  alt: 'Fashion and design learners at sewing machines' },
-  campus:   { src: '/photos/campus.jpg',   fallback: null, alt: 'The Tema Technical Institute campus' },
-  story:    { src: '/photos/story.jpg',    fallback: null, alt: 'Staff and learners together' },
+  hero: { src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/A%26B_Cluster_Schools_Accra_opening_classroom_B002a.jpg/1600px-A%26B_Cluster_Schools_Accra_opening_classroom_B002a.jpg', fallback: null, alt: 'Ghanaian learners in a bright classroom' },
+  welding: { src: 'https://www.bmz.de/resource/blob/141024/f39cd70acd00add9c38410291f5f3c31/berufsbildung-metallwerkstatt-1920-data.jpg', fallback: null, alt: 'Ghanaian vocational apprentices working in a metal workshop' },
+  electrical: { src: 'https://cdn.modernghana.com/content__/640/457/829202593049-g30n1r5edx-girls-in-training-at-wee-north-tvet-school.jpg', fallback: null, alt: 'Ghanaian women learning electrical and technical skills' },
+  fashion: { src: 'https://ucarecdn.com/7ffb2f85-dd27-409e-8249-4179aad01899/-/format/auto/-/preview/3000x3000/-/quality/lighter/', fallback: null, alt: 'Ghanaian fashion maker sewing colourful fabric' },
+  campus: { src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/A%26B_Cluster_Schools_Accra_opening_classroom_B002a.jpg/1600px-A%26B_Cluster_Schools_Accra_opening_classroom_B002a.jpg', fallback: null, alt: 'A Ghanaian school learning environment' },
+  story: { src: 'https://www.welthungerhilfe.org/fileadmin/_processed_/0/5/csm_Ghana_Ausbildung_587d2c8c9d.jpg', fallback: null, alt: 'Ghanaian vocational students collaborating on carpentry' },
+  carpentry: { src: 'https://www.welthungerhilfe.org/fileadmin/_processed_/0/5/csm_Ghana_Ausbildung_587d2c8c9d.jpg', fallback: null, alt: 'Ghanaian carpentry students working on furniture' },
+  trade: { src: 'https://cvstedu.org/storage/about/4CVAwt4hpnMwBHbKXdYzfRAdTB2GHEWsjYayvJiL.jpg', fallback: null, alt: 'Students practising welding in a Ghanaian vocational workshop' },
+  classroom: { src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/A%26B_Cluster_Schools_Accra_opening_classroom_B002a.jpg/1600px-A%26B_Cluster_Schools_Accra_opening_classroom_B002a.jpg', fallback: null, alt: 'Students learning in a Ghanaian classroom' },
+  workshop: { src: 'https://www.bmz.de/resource/blob/141024/f39cd70acd00add9c38410291f5f3c31/berufsbildung-metallwerkstatt-1920-data.jpg', fallback: null, alt: 'Practical vocational training in Ghana' },
 };
