@@ -1,14 +1,9 @@
-/**
- * Photo slots for the public site.
- * Put real photos in /public/photos using these file names (JPG, about 1600px wide, under 400 KB).
- * Until a file exists the slot shows the illustrated fallback, so nothing looks broken.
- * Use photos the school owns or free-licence photos (Unsplash, Pexels). Get parental consent before publishing pupils' photos.
- */
+/** Temporary Ghana-inspired demo artwork. Replace with approved school photographs after the presentation. */
 export const PHOTOS = {
-  hero:     { src: '/photos/hero.jpg',     fallback: null, alt: 'Learners at work in a Tema Technical Institute workshop' },
-  welding:  { src: '/photos/welding.jpg',  fallback: '/samples/prog-welding.svg',  alt: 'A learner welding a steel frame' },
-  electrical:{ src: '/photos/electrical.jpg', fallback: '/samples/prog-electronics.svg', alt: 'Learners wiring a distribution board' },
-  fashion:  { src: '/photos/fashion.jpg',  fallback: '/samples/prog-fashion.svg',  alt: 'Fashion and design learners at sewing machines' },
-  campus:   { src: '/photos/campus.jpg',   fallback: null, alt: 'The Tema Technical Institute campus' },
-  story:    { src: '/photos/story.jpg',    fallback: null, alt: 'Staff and learners together' },
+  hero: { src: '/photos/hero.svg', fallback: null, alt: 'Learners collaborating in a Ghanaian technical college workshop' },
+  welding: { src: '/photos/welding.svg', fallback: '/samples/prog-welding.svg', alt: 'Learner practising metal fabrication' },
+  electrical: { src: '/photos/electrical.svg', fallback: '/samples/prog-electronics.svg', alt: 'Students learning practical electrical installation' },
+  fashion: { src: '/photos/fashion.svg', fallback: '/samples/prog-fashion.svg', alt: 'Ghanaian fashion students creating colourful garments' },
+  campus: { src: '/photos/campus.svg', fallback: null, alt: 'A welcoming technical institute campus in Tema' },
+  story: { src: '/photos/story.svg', fallback: null, alt: 'Teachers and learners celebrating skills and achievement' },
 };
