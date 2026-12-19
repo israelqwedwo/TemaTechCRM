@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search, Mail, Phone, Award, X, ChevronRight, CheckCircle } from 'lucide-react';
 import { api } from '../services/api';
-import Photo from '../components/common/Photo';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const GithubIcon = ({ className }) => (
@@ -52,9 +51,9 @@ export default function Portfolios() {
     <div className="min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-300">
       
       {/* Header */}
-      <section className="relative isolate overflow-hidden bg-slate-900 text-white py-16 sm:py-20 text-center"><Photo slot="story" eager className="absolute inset-0 size-full opacity-45" /><div aria-hidden className="absolute inset-0 z-10 bg-slate-950/80" />
+      <section className="bg-slate-900 text-white py-16 sm:py-20 text-center relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(14,131,230,0.2),transparent_50%)]"></div>
-        <div className="max-w-4xl mx-auto px-4 relative z-20 space-y-4">
+        <div className="max-w-4xl mx-auto px-4 relative z-10 space-y-4">
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">Student Portfolio Directory</h1>
           <p className="text-slate-400 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
             Meet TTI graduates and students. Browse their skills, certificates and real projects, then get in touch.

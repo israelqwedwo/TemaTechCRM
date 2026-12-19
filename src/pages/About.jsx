@@ -1,4 +1,3 @@
-import Photo from '../components/common/Photo';
 import useSiteSettings from '../hooks/useSiteSettings';
 import { ShieldCheck, Target, Eye, Award, BookOpen, GraduationCap } from 'lucide-react';
 
@@ -34,7 +33,7 @@ export default function About() {
             <p className="text-slate-600 leading-relaxed text-sm sm:text-base">Today the Institute serves {st.stat_students || '3,700+'} students taught by {st.stat_staff || '160+'} staff across {st.stat_departments || '18'} departments — and this portal brings admissions, class marks, report cards, portfolios and jobs into one place.</p>
           </div>
 
-          <div className="lg:col-span-6"><Photo slot="campus" className="w-full h-64 rounded-3xl object-cover mb-6" /><div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="glass p-6 rounded-2xl border border-slate-200/50 dark:border-slate-800/50 space-y-3 shadow-md bg-white dark:bg-slate-900">
               <div className="bg-primary-100 dark:bg-primary-950 text-primary-700 dark:text-primary-400 p-2.5 rounded-xl w-fit">
                 <Target className="h-6 w-6" />
@@ -54,7 +53,7 @@ export default function About() {
                 {st.vision}
               </p>
             </div>
-          </div></div>
+          </div>
         </div>
       </section>
 
