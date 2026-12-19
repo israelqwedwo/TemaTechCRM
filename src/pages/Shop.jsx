@@ -33,6 +33,15 @@ export default function Shop() {
       </section>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20 space-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {[['fashion','Fashion & textiles','Clothing, tailoring and handmade pieces'],['carpentry','Woodwork & furniture','Furniture and crafted wood products'],['welding','Metalwork & fabrication','Gates, frames and practical metalwork']].map(([slot,title,desc]) => (
+            <div key={slot} className="group relative h-48 sm:h-56 overflow-hidden rounded-2xl bg-primary-950">
+              <img src={PHOTOS[slot].src} alt={PHOTOS[slot].alt} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/15 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-5 text-white"><h2 className="font-extrabold text-lg">{title}</h2><p className="mt-1 text-sm text-white/80">{desc}</p></div>
+            </div>
+          ))}
+        </div>
         <div className="relative max-w-md">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
           <input type="search" aria-label="Search the shop" placeholder="Search products or makers" value={q} onChange={(e) => setQ(e.target.value)} className={`${input} !pl-12`} />
