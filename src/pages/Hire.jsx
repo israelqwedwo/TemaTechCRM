@@ -5,6 +5,7 @@ import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import useSiteSettings from '../hooks/useSiteSettings';
 import { Field, input, btnPrimary } from '../components/ui';
+import Photo from '../components/common/Photo';
 
 const STEPS = [
   [Phone, 'You tell us the job', 'Fill in the short form below. No account is needed.'],
@@ -42,6 +43,8 @@ export default function Hire() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <section className="bg-gradient-to-br from-primary-900 to-primary-950 text-white pt-14 pb-20 sm:pt-20 sm:pb-24">
+        <Photo slot="trade" className="absolute inset-0 h-full w-full opacity-25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-950/50" />
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight max-w-2xl">Need an artisan? Hire one trained at Tema Tech.</h1>
           <p className="mt-4 text-lg text-white/75 max-w-2xl">Welding, wiring, carpentry, plumbing, tailoring and more. Tell us what you need and we will call you with a price.</p>
